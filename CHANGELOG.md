@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.1 — 2026-11-28
+
+### Security
+
+- **Dependencies with RustSec advisories are bumped.** `openssl` 0.10.82
+  (openssl-sys 0.9.118), `rustls` 0.23.46, `rustls-webpki` 0.103.17 and
+  `url` 2.5.9 — fourteen advisories between them, in the TLS stack the
+  server and its clients use. Semver-compatible `cargo update -p`, no code
+  change. A daily GitHub Action (`.github/workflows/audit.yml`) now runs
+  `cargo audit --deny warnings` on the lockfile and opens an issue when it
+  fails.
+
 ## 0.6.0 — 2026-11-11
 
 ### Performance
