@@ -44,9 +44,7 @@ impl ConsistentHash {
             } else {
                 slot + per_node
             };
-            for s in slot..end {
-                self.slots[s] = Some(node.clone());
-            }
+            self.slots[slot..end].fill(Some(node.clone()));
             slot = end;
         }
     }
