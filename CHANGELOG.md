@@ -1,5 +1,51 @@
 # Changelog
 
+## 0.6.3 — 2026-12-04
+
+Bug fixes found by the new test suite (workspace line coverage 71% → 97%,
+1,220 tests). No breaking change; see *Visible changes* for the replies
+that now match Redis.
+
+### Correctness
+
+- **Every command's argument count is checked before it runs.** A bare
+  `CONFIG`, `ACL`, `SLOWLOG`, `LATENCY`, `MEMORY`, `EVAL`/`EVALSHA` (and
+  `_RO`), `SCRIPT`, `FCALL`/`FCALL_RO`, `FUNCTION` or `SPUBLISH` panicked
+  and the connection was dropped without a reply; `GET a b` and
+  `ECHO a b` ignored the extra argument. Inside `MULTI` a wrong count now
+  aborts the transaction, as in Redis.
+- **Leaving pub/sub mode keeps the connection** (RESP2). Dropping the last
+  subscription or sending `RESET` closed the socket; the client now goes
+  back to normal mode, as in Redis, and `RESET` resets the whole
+  connection. Commands pipelined in the same write behind `SUBSCRIBE` were
+  silently dropped; they are answered in pub/sub mode.
+- **Redis RDB import**: listpack entries of 128 bytes or more (lists,
+  hashes, sets and sorted sets from Redis 7) failed to import; an
+  already-expired hash with field TTLs (types 22–25) failed the whole
+  import; a module value holding a float lost the parser's place.
+- **`PFCOUNT` past 2^32 returned 0**, and counts above ~143 million were
+  inflated by a few percent: a large-range correction meant for 32-bit
+  hashes was applied to 64-bit ones.
+- **`cmsgpack.pack`** failed on maps of more than ~8,000 entries.
+- **C API (`solikv-ffi`)**: most keys could not be read back after a
+  `solikv_set`; deletes broke lookups of other keys; long keys and values
+  were truncated; a set into a full table reported success.
+
+### Visible changes
+
+- Commands sent with too few arguments get Redis' error,
+  `ERR wrong number of arguments for '…' command`, where some answered a
+  syntax or argument error of their own (`GEOSEARCH key FROMMEMBER`,
+  `LMPOP 0 LEFT`).
+- `PFCOUNT` of cardinalities above ~143 million is a few percent lower
+  (and correct).
+- `solikv_set` of a new key into a full table (256 keys) returns -1.
+
+### Tests
+
+- Spawned test servers are stopped with SIGTERM, so `cargo llvm-cov`
+  counts what they ran; 515 new tests across every crate.
+
 ## 0.6.2 — 2026-12-04
 
 ### Security

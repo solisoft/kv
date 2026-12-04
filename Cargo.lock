@@ -1871,7 +1871,7 @@ dependencies = [
 
 [[package]]
 name = "solikv-cluster"
-version = "0.6.2"
+version = "0.6.3"
 dependencies = [
  "bytes",
  "crc16",
@@ -1892,7 +1892,7 @@ dependencies = [
 
 [[package]]
 name = "solikv-core"
-version = "0.6.2"
+version = "0.6.3"
 dependencies = [
  "bytes",
  "crossbeam-skiplist",
@@ -1908,7 +1908,7 @@ dependencies = [
 
 [[package]]
 name = "solikv-engine"
-version = "0.6.2"
+version = "0.6.3"
 dependencies = [
  "bytes",
  "dashmap",
@@ -1931,11 +1931,11 @@ dependencies = [
 
 [[package]]
 name = "solikv-ffi"
-version = "0.6.2"
+version = "0.6.3"
 
 [[package]]
 name = "solikv-persist"
-version = "0.6.2"
+version = "0.6.3"
 dependencies = [
  "bytes",
  "libc",
@@ -1953,7 +1953,7 @@ dependencies = [
 
 [[package]]
 name = "solikv-pubsub"
-version = "0.6.2"
+version = "0.6.3"
 dependencies = [
  "bytes",
  "dashmap",
@@ -1966,7 +1966,7 @@ dependencies = [
 
 [[package]]
 name = "solikv-resp"
-version = "0.6.2"
+version = "0.6.3"
 dependencies = [
  "bytes",
  "memchr",
@@ -1978,7 +1978,7 @@ dependencies = [
 
 [[package]]
 name = "solikv-server"
-version = "0.6.2"
+version = "0.6.3"
 dependencies = [
  "axum",
  "base64",
