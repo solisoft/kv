@@ -1007,6 +1007,34 @@ mod tests {
         }
     }
 
+    /// Values whose lengths take the 14-bit and 32-bit length encodings.
+    #[test]
+    fn long_values_use_the_wider_length_encodings() {
+        let medium = vec![b'm'; 300];
+        let long = vec![b'l'; 20_000];
+        let entry = |key: &'static [u8], val: &'static [u8]| RdbEntry {
+            type_code: TYPE_STRING,
+            key,
+            expiry_ms: None,
+            string_val: Some(val),
+            list_val: None,
+            hash_val: None,
+            zset_val: None,
+        };
+        let medium: &'static [u8] = medium.leak();
+        let long: &'static [u8] = long.leak();
+        let rdb = build_rdb(&[entry(b"medium", medium), entry(b"long", long)]);
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("test.rdb");
+        std::fs::write(&path, &rdb).unwrap();
+        let (shards, stats) = import_redis_rdb(&path, 1).unwrap();
+        assert_eq!(stats.keys_imported, 2);
+        for (k, e) in &shards[0] {
+            let want = if &k[..] == b"medium" { medium } else { long };
+            assert!(matches!(&e.value, RedisValue::String(s) if &s[..] == want));
+        }
+    }
+
     #[test]
     fn keys_keep_their_database() {
         let mut buf = Vec::new();

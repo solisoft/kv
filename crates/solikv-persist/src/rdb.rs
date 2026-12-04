@@ -1453,4 +1453,24 @@ mod tests {
         };
         assert_eq!(h2.field_ttl(b"x"), Some(4_102_444_800_000));
     }
+
+    /// The tables are built at compile time; building them at run time must
+    /// give the same ones, whose first row is the classic IEEE table.
+    #[test]
+    fn crc_tables_built_at_run_time_match() {
+        let t = std::hint::black_box(crc_tables());
+        assert_eq!(t, CRC_TABLES);
+        assert_eq!(t[0][1], 0x7707_3096);
+        assert_eq!(t[0][255], 0x2D02_EF8D);
+    }
+
+    #[test]
+    fn the_crc_writer_counts_and_flushes_through() {
+        let mut w = CrcWriter::new(std::io::BufWriter::new(Vec::new()));
+        w.write_all(b"123456789").unwrap();
+        assert!(w.inner.get_ref().is_empty());
+        w.flush().unwrap();
+        assert_eq!(w.inner.get_ref().as_slice(), b"123456789");
+        assert_eq!((w.crc, w.len), (0xCBF4_3926, 9));
+    }
 }

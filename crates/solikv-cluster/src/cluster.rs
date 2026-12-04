@@ -2931,3 +2931,7 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "cluster_cov_tests.rs"]
+mod cov_tests;
