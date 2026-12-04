@@ -646,7 +646,8 @@ async fn handle_connection<S: AsyncRead + AsyncWrite + Unpin>(
             }
         } else {
             // Slow path: sequential processing with connection state
-            for cmd in commands {
+            let mut cmds = commands.into_iter();
+            while let Some(cmd) = cmds.next() {
                 // AUTH [username] password
                 if cmd.name == "AUTH" {
                     let ip = peer_addr.ip().to_string();
@@ -901,7 +902,10 @@ async fn handle_connection<S: AsyncRead + AsyncWrite + Unpin>(
                             .await?;
                             write_buf.clear();
                         }
-                        return handle_pubsub_mode(
+                        // Commands pipelined behind this one belong to
+                        // pub/sub mode: hand them back to it undecoded.
+                        requeue(&mut read_buf, cmds.by_ref());
+                        match handle_pubsub_mode(
                             &mut socket,
                             &pubsub,
                             &engine,
@@ -911,7 +915,22 @@ async fn handle_connection<S: AsyncRead + AsyncWrite + Unpin>(
                             &info,
                             &mut push_rx,
                         )
-                        .await;
+                        .await?
+                        {
+                            PubSubExit::Closed => return Ok(()),
+                            PubSubExit::Normal => {}
+                            PubSubExit::Reset => requeue(
+                                &mut read_buf,
+                                std::iter::once(ParsedCommand {
+                                    name: solikv_resp::Name::from_static("RESET"),
+                                    args: Vec::new(),
+                                }),
+                            ),
+                        }
+                        // Pub/sub mode read `read_buf` on its own: decode
+                        // what is left from scratch.
+                        decoder = CommandDecoder::new();
+                        break;
                     }
                     "SUNSUBSCRIBE" if !session.in_multi() => {
                         encode_frame_p(
@@ -967,7 +986,10 @@ async fn handle_connection<S: AsyncRead + AsyncWrite + Unpin>(
                             write_buf.clear();
                         }
 
-                        return handle_pubsub_mode(
+                        // Commands pipelined behind this one belong to
+                        // pub/sub mode: hand them back to it undecoded.
+                        requeue(&mut read_buf, cmds.by_ref());
+                        match handle_pubsub_mode(
                             &mut socket,
                             &pubsub,
                             &engine,
@@ -977,7 +999,22 @@ async fn handle_connection<S: AsyncRead + AsyncWrite + Unpin>(
                             &info,
                             &mut push_rx,
                         )
-                        .await;
+                        .await?
+                        {
+                            PubSubExit::Closed => return Ok(()),
+                            PubSubExit::Normal => {}
+                            PubSubExit::Reset => requeue(
+                                &mut read_buf,
+                                std::iter::once(ParsedCommand {
+                                    name: solikv_resp::Name::from_static("RESET"),
+                                    args: Vec::new(),
+                                }),
+                            ),
+                        }
+                        // Pub/sub mode read `read_buf` on its own: decode
+                        // what is left from scratch.
+                        decoder = CommandDecoder::new();
+                        break;
                     }
                     "PSUBSCRIBE" if !session.in_multi() => {
                         for pattern_bytes in &cmd.args {
@@ -1008,7 +1045,10 @@ async fn handle_connection<S: AsyncRead + AsyncWrite + Unpin>(
                             write_buf.clear();
                         }
 
-                        return handle_pubsub_mode(
+                        // Commands pipelined behind this one belong to
+                        // pub/sub mode: hand them back to it undecoded.
+                        requeue(&mut read_buf, cmds.by_ref());
+                        match handle_pubsub_mode(
                             &mut socket,
                             &pubsub,
                             &engine,
@@ -1018,7 +1058,22 @@ async fn handle_connection<S: AsyncRead + AsyncWrite + Unpin>(
                             &info,
                             &mut push_rx,
                         )
-                        .await;
+                        .await?
+                        {
+                            PubSubExit::Closed => return Ok(()),
+                            PubSubExit::Normal => {}
+                            PubSubExit::Reset => requeue(
+                                &mut read_buf,
+                                std::iter::once(ParsedCommand {
+                                    name: solikv_resp::Name::from_static("RESET"),
+                                    args: Vec::new(),
+                                }),
+                            ),
+                        }
+                        // Pub/sub mode read `read_buf` on its own: decode
+                        // what is left from scratch.
+                        decoder = CommandDecoder::new();
+                        break;
                     }
                     "UNSUBSCRIBE" if !session.in_multi() => {
                         if cmd.args.is_empty() {
@@ -1696,6 +1751,37 @@ fn write_decimal(dst: &mut BytesMut, n: i64) {
 /// (P)SUBSCRIBE / PING / QUIT commands are valid.
 const MAX_PUBSUB_READ_BUF: usize = 1024 * 1024;
 
+/// Put already-decoded commands back in front of `read_buf`, re-encoded as
+/// RESP arrays, so the next reader decodes them first. For the rare hand-off
+/// between normal and pub/sub mode, which decode the buffer differently.
+fn requeue(read_buf: &mut BytesMut, cmds: impl Iterator<Item = ParsedCommand>) {
+    let mut front = BytesMut::new();
+    for cmd in cmds {
+        front.extend_from_slice(format!("*{}\r\n", cmd.args.len() + 1).as_bytes());
+        for part in
+            std::iter::once(cmd.name.as_str().as_bytes()).chain(cmd.args.iter().map(|a| &a[..]))
+        {
+            front.extend_from_slice(format!("${}\r\n", part.len()).as_bytes());
+            front.extend_from_slice(part);
+            front.extend_from_slice(b"\r\n");
+        }
+    }
+    if !front.is_empty() {
+        front.extend_from_slice(read_buf);
+        *read_buf = front;
+    }
+}
+
+/// Why `handle_pubsub_mode` handed the connection back.
+enum PubSubExit {
+    /// The connection is over (disconnect, QUIT, CLIENT KILL, output limit).
+    Closed,
+    /// The last subscription was dropped: back to normal mode, as in Redis.
+    Normal,
+    /// RESET: back to normal mode, where the RESET itself is then run.
+    Reset,
+}
+
 /// Pub/sub delivery loop. Entered when client issues SUBSCRIBE or PSUBSCRIBE.
 /// Uses a fan-in mpsc channel: each subscription spawns a forwarding task from
 /// broadcast::Receiver -> mpsc::UnboundedSender. The main loop select!s between
@@ -1710,7 +1796,7 @@ async fn handle_pubsub_mode<S: AsyncRead + AsyncWrite + Unpin>(
     session: &mut solikv_engine::Session,
     info: &Arc<solikv_engine::session::ClientInfo>,
     push_rx: &mut mpsc::UnboundedReceiver<solikv_engine::tracking::Push>,
-) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+) -> Result<PubSubExit, Box<dyn std::error::Error + Send + Sync>> {
     let proto = session.resp;
     // `CLIENT LIST` shows the subscription counts; zeroed when this returns.
     struct SubCounts<'a>(&'a solikv_engine::session::ClientInfo);
@@ -1767,13 +1853,18 @@ async fn handle_pubsub_mode<S: AsyncRead + AsyncWrite + Unpin>(
         channel_tasks.insert(ch.clone(), handle);
     }
 
+    // Frames already in `read_buf` (pipelined behind the SUBSCRIBE) are
+    // decoded before waiting for more: the read branch below answers at once
+    // while they are pending, and only that branch clears the flag.
+    let mut pending = !read_buf.is_empty();
     loop {
+        let buffered = pending;
         tokio::select! {
             // Ended by `CLIENT KILL`.
             _ = info.killed() => {
                 for (_, h) in channel_tasks.drain() { h.abort(); }
                 for (_, h) in pattern_tasks.drain() { h.abort(); }
-                return Ok(());
+                return Ok(PubSubExit::Closed);
             }
             // A forwarder found this client too slow (output buffer over
             // the hard limit, or messages already lost): disconnect it, as
@@ -1782,7 +1873,7 @@ async fn handle_pubsub_mode<S: AsyncRead + AsyncWrite + Unpin>(
                 tracing::warn!("{}: pub/sub client closed for overcoming the output buffer limit", info.addr);
                 for (_, h) in channel_tasks.drain() { h.abort(); }
                 for (_, h) in pattern_tasks.drain() { h.abort(); }
-                return Ok(());
+                return Ok(PubSubExit::Closed);
             }
             // Branch 1: incoming message from any subscription
             msg = fan_rx.recv() => {
@@ -1808,7 +1899,7 @@ async fn handle_pubsub_mode<S: AsyncRead + AsyncWrite + Unpin>(
                         tracing::warn!("{}: pub/sub client closed for overcoming the output buffer limit", info.addr);
                         for (_, h) in channel_tasks.drain() { h.abort(); }
                         for (_, h) in pattern_tasks.drain() { h.abort(); }
-                        return Ok(());
+                        return Ok(PubSubExit::Closed);
                     }
                 }
                 write_buf.clear();
@@ -1819,7 +1910,7 @@ async fn handle_pubsub_mode<S: AsyncRead + AsyncWrite + Unpin>(
                     tracing::warn!("{}: pub/sub client closed for staying over the soft output buffer limit", info.addr);
                     for (_, h) in channel_tasks.drain() { h.abort(); }
                     for (_, h) in pattern_tasks.drain() { h.abort(); }
-                    return Ok(());
+                    return Ok(PubSubExit::Closed);
                 }
                 shrink_after_spike(&mut write_buf);
             }
@@ -1834,8 +1925,16 @@ async fn handle_pubsub_mode<S: AsyncRead + AsyncWrite + Unpin>(
                     write_buf.clear();
                 }
             }
-            // Branch 2: new data from the client socket
-            n = socket.read_buf(read_buf) => {
+            // Branch 2: new data from the client socket (or frames already
+            // buffered: a non-zero count, so they are decoded below)
+            n = async {
+                if buffered {
+                    Ok(1)
+                } else {
+                    socket.read_buf(read_buf).await
+                }
+            } => {
+                pending = false;
                 let n = n?;
                 // Frames are decoded below as they complete, so a full buffer
                 // here is one frame larger than the limit.
@@ -1846,7 +1945,7 @@ async fn handle_pubsub_mode<S: AsyncRead + AsyncWrite + Unpin>(
                     // Client disconnected — abort all forwarding tasks
                     for (_, h) in channel_tasks.drain() { h.abort(); }
                     for (_, h) in pattern_tasks.drain() { h.abort(); }
-                    return Ok(());
+                    return Ok(PubSubExit::Closed);
                 }
 
                 // Decode all complete frames
@@ -1936,7 +2035,7 @@ async fn handle_pubsub_mode<S: AsyncRead + AsyncWrite + Unpin>(
                                             socket.write_all(&write_buf).await?;
                                             write_buf.clear();
                                         }
-                                        return Ok(());
+                                        return Ok(PubSubExit::Normal);
                                     }
                                 }
                                 "SSUBSCRIBE" => {
@@ -2013,7 +2112,7 @@ async fn handle_pubsub_mode<S: AsyncRead + AsyncWrite + Unpin>(
                                             socket.write_all(&write_buf).await?;
                                             write_buf.clear();
                                         }
-                                        return Ok(());
+                                        return Ok(PubSubExit::Normal);
                                     }
                                 }
                                 "PSUBSCRIBE" => {
@@ -2090,7 +2189,7 @@ async fn handle_pubsub_mode<S: AsyncRead + AsyncWrite + Unpin>(
                                             socket.write_all(&write_buf).await?;
                                             write_buf.clear();
                                         }
-                                        return Ok(());
+                                        return Ok(PubSubExit::Normal);
                                     }
                                 }
                                 "PING" if proto >= 3 => {
@@ -2131,15 +2230,17 @@ async fn handle_pubsub_mode<S: AsyncRead + AsyncWrite + Unpin>(
                                             engine.replies_durable().await;
                                             socket.write_all(&write_buf).await?;
                                         }
-                                        return Ok(());
+                                        return Ok(PubSubExit::Closed);
                                     }
-                                    encode_frame(&RespFrame::SimpleString(Bytes::from("RESET")), &mut write_buf);
+                                    // The connection's own RESET (user, db, name,
+                                    // protocol…) runs in normal mode: replies
+                                    // queued so far go out first, in order.
                                     if !write_buf.is_empty() {
                                         engine.replies_durable().await;
                                         socket.write_all(&write_buf).await?;
                                         write_buf.clear();
                                     }
-                                    return Ok(());
+                                    return Ok(PubSubExit::Reset);
                                 }
                                 // RESP3 lets a subscribed client run any command.
                                 _ if proto >= 3 => {
@@ -2184,7 +2285,7 @@ async fn handle_pubsub_mode<S: AsyncRead + AsyncWrite + Unpin>(
     for (_, h) in pattern_tasks {
         h.abort();
     }
-    Ok(())
+    Ok(PubSubExit::Closed)
 }
 
 /// Forwarding task: reads from a broadcast receiver and sends to the fan-in mpsc channel.

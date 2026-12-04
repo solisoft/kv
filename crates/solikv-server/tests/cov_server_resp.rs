@@ -334,9 +334,9 @@ async fn pubsub_mode_in_resp2() {
         s.cmd(&["SUNSUBSCRIBE", "sh"]).await,
         arr(&[bulk("sunsubscribe"), bulk("sh"), ":0\r\n".into()])
     );
-    // The last channel: out of pub/sub mode. (Redis keeps the connection
-    // in normal mode here; SoliKV closes it after the reply — see the
-    // report — so each way out below gets a connection of its own.)
+    // The last channel: out of pub/sub mode, back to normal mode (see
+    // `leaving_pubsub_mode_keeps_the_connection`); each way out below
+    // starts from a connection of its own.
     assert_eq!(
         s.cmd(&["UNSUBSCRIBE"]).await,
         arr(&[bulk("unsubscribe"), bulk("b"), ":0\r\n".into()])
@@ -382,6 +382,69 @@ async fn pubsub_mode_in_resp2() {
     q.cmd(&["SUBSCRIBE", "e"]).await;
     assert_eq!(q.cmd(&["QUIT"]).await, "+OK\r\n");
     assert!(q.closed_within(Duration::from_secs(5)).await);
+}
+
+/// Leaving pub/sub mode keeps the connection, in normal mode, as Redis does:
+/// by dropping the last subscription of any kind, or by RESET — which also
+/// resets the connection itself. Commands pipelined behind SUBSCRIBE are
+/// answered in pub/sub mode, not dropped. (SoliKV used to close the
+/// connection on the way out, and to lose the pipelined commands.)
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn leaving_pubsub_mode_keeps_the_connection() {
+    let (port, _) = open_server().await;
+    let mut c = Conn::connect(port).await;
+    assert_eq!(c.cmd(&["SET", "x", "1"]).await, "+OK\r\n");
+
+    c.cmd(&["SUBSCRIBE", "a"]).await;
+    assert_eq!(
+        c.cmd(&["UNSUBSCRIBE"]).await,
+        arr(&[bulk("unsubscribe"), bulk("a"), ":0\r\n".into()])
+    );
+    assert_eq!(c.cmd(&["GET", "x"]).await, "$1\r\n1\r\n");
+
+    c.cmd(&["PSUBSCRIBE", "p*"]).await;
+    assert_eq!(
+        c.cmd(&["PUNSUBSCRIBE"]).await,
+        arr(&[bulk("punsubscribe"), bulk("p*"), ":0\r\n".into()])
+    );
+    assert_eq!(c.cmd(&["GET", "x"]).await, "$1\r\n1\r\n");
+
+    c.cmd(&["SSUBSCRIBE", "sh"]).await;
+    assert_eq!(
+        c.cmd(&["SUNSUBSCRIBE"]).await,
+        arr(&[bulk("sunsubscribe"), bulk("sh"), ":0\r\n".into()])
+    );
+    assert_eq!(c.cmd(&["GET", "x"]).await, "$1\r\n1\r\n");
+
+    // RESET leaves pub/sub mode and resets the connection: SELECT undone.
+    assert_eq!(c.cmd(&["SELECT", "1"]).await, "+OK\r\n");
+    assert_eq!(c.cmd(&["GET", "x"]).await, "$-1\r\n");
+    c.cmd(&["SUBSCRIBE", "a"]).await;
+    assert_eq!(c.cmd(&["RESET"]).await, "+RESET\r\n");
+    assert_eq!(c.cmd(&["GET", "x"]).await, "$1\r\n1\r\n");
+
+    // One write: SUBSCRIBE, then commands that pub/sub mode must see.
+    let batch = [
+        encode_str(&["SUBSCRIBE", "b"]),
+        encode_str(&["SET", "y", "1"]),
+        encode_str(&["UNSUBSCRIBE"]),
+        encode_str(&["GET", "x"]),
+    ]
+    .concat();
+    c.send_raw(&batch).await;
+    assert_eq!(
+        c.reply().await,
+        arr(&[bulk("subscribe"), bulk("b"), ":1\r\n".into()])
+    );
+    let r = c.reply().await;
+    assert!(r.starts_with("-ERR Can't execute 'set'"), "{r}");
+    assert_eq!(
+        c.reply().await,
+        arr(&[bulk("unsubscribe"), bulk("b"), ":0\r\n".into()])
+    );
+    assert_eq!(c.reply().await, "$1\r\n1\r\n");
+    // The SET was refused, not run.
+    assert_eq!(c.cmd(&["GET", "y"]).await, "$-1\r\n");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
