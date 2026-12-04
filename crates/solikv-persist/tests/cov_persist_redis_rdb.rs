@@ -157,14 +157,45 @@ fn zl_raw(rest: &[u8]) -> Vec<u8> {
 // Listpacks (listpack.c)
 // ---------------------------------------------------------------------------
 
+/// `lpEncodeBacklen`, byte for byte: the high-order 7-bit group first with
+/// its top bit clear, the lower groups after it with their top bit set
+/// (`lpDecodeBacklen` reads it right to left). Redis' bounds are
+/// `<= 127`, `< 16383`, `< 2097151`, `< 268435455`.
+fn lp_backlen(l: u64) -> Vec<u8> {
+    if l <= 127 {
+        vec![l as u8]
+    } else if l < 16383 {
+        vec![(l >> 7) as u8, ((l & 127) | 128) as u8]
+    } else if l < 2097151 {
+        vec![
+            (l >> 14) as u8,
+            (((l >> 7) & 127) | 128) as u8,
+            ((l & 127) | 128) as u8,
+        ]
+    } else if l < 268435455 {
+        vec![
+            (l >> 21) as u8,
+            (((l >> 14) & 127) | 128) as u8,
+            (((l >> 7) & 127) | 128) as u8,
+            ((l & 127) | 128) as u8,
+        ]
+    } else {
+        vec![
+            (l >> 28) as u8,
+            (((l >> 21) & 127) | 128) as u8,
+            (((l >> 14) & 127) | 128) as u8,
+            (((l >> 7) & 127) | 128) as u8,
+            ((l & 127) | 128) as u8,
+        ]
+    }
+}
+
 /// Entries given as their `encoding + data`; each gets its back-length.
-/// Kept to entries of at most 127 bytes, whose back-length is one byte.
 fn listpack(entries: &[Vec<u8>]) -> Vec<u8> {
     let mut body = Vec::new();
     for e in entries {
-        assert!(e.len() <= 127, "multi-byte back-lengths not used here");
         body.extend_from_slice(e);
-        body.push(e.len() as u8);
+        body.extend(lp_backlen(e.len() as u64));
     }
     body.push(0xFF);
     let mut lp = Vec::new();
@@ -206,6 +237,22 @@ fn lp_int(v: i64) -> Vec<u8> {
         e.extend_from_slice(&v.to_le_bytes());
         e
     }
+}
+
+/// A string entry with the smallest encoding `lpEncodeString` picks:
+/// 6-bit, 12-bit or 32-bit length.
+fn lp_long_str(s: &[u8]) -> Vec<u8> {
+    let mut e = if s.len() < 64 {
+        vec![0x80 | s.len() as u8]
+    } else if s.len() < 4096 {
+        vec![0xE0 | (s.len() >> 8) as u8, s.len() as u8]
+    } else {
+        let mut e = vec![0xF0];
+        e.extend_from_slice(&(s.len() as u32).to_le_bytes());
+        e
+    };
+    e.extend_from_slice(s);
+    e
 }
 
 /// A listpack header followed by raw `rest`.
@@ -505,14 +552,75 @@ fn listpack_damage_is_an_error_not_a_panic() {
         (&[0xF3, 1], "truncated i32"),
         (&[0xF4, 1], "truncated i64"),
         (&[0xF5, 1, 0xFF], "unknown encoding 0xF5"),
-        // The entry is whole but its back-length is missing…
+        // The entry is whole but its back-length is missing.
         (&[5], "truncated back-length"),
-        // …or announces another byte that is not there.
-        (&[5, 0x81], "truncated back-length"),
     ];
     for (rest, needle) in cases {
         assert_invalid(decode_listpack(&lp_raw(rest)), needle);
     }
+    // A 128-byte entry needs a two-byte back-length; only one is there.
+    let mut rest = lp_long_str(&[b'a'; 126]);
+    rest.push(0x01);
+    assert_invalid(decode_listpack(&lp_raw(&rest)), "truncated back-length");
+}
+
+#[test]
+fn listpack_multi_byte_back_lengths_are_skipped_whole() {
+    // Entry sizes (encoding + data) on each side of Redis' back-length
+    // bounds: 1 byte up to 127, 2 below 16383, 3 below 2097151, then 4.
+    // Each long entry is followed by a short one, which is only read right
+    // if the long entry's back-length was skipped in full.
+    let mut entries = Vec::new();
+    let mut want = Vec::new();
+    for (i, size) in [127usize, 128, 202, 16382, 16383, 2_097_150, 2_097_151]
+        .into_iter()
+        .enumerate()
+    {
+        let header = match size {
+            0..=64 => 1,
+            65..=4097 => 2,
+            _ => 5,
+        };
+        let s = vec![b'a' + i as u8; size - header];
+        let e = lp_long_str(&s);
+        assert_eq!(e.len(), size);
+        entries.push(e);
+        want.push(String::from_utf8(s).unwrap());
+        entries.push(lp_str(b"after"));
+        want.push("after".to_string());
+        entries.push(lp_int(i as i64 + 1000));
+        want.push((i + 1000).to_string());
+    }
+    let lp = listpack(&entries);
+    // A genuine Redis 2-byte back-length for the 128-byte entry: 0x01 0x80.
+    assert_eq!(lp_backlen(128), [0x01, 0x80]);
+    // Redis' bound is `< 16383`: 16383 itself takes three bytes.
+    assert_eq!(lp_backlen(16382), [0x7F, 0xFE]);
+    assert_eq!(lp_backlen(16383), [0x00, 0xFF, 0xFF]);
+    assert_eq!(strs(decode_listpack(&lp).unwrap()), want);
+}
+
+#[test]
+fn hash_listpack_with_a_long_value_imports_and_what_follows_still_loads() {
+    let long = vec![b'v'; 300];
+    let lp = listpack(&[
+        lp_str(b"big"),
+        lp_long_str(&long),
+        lp_str(b"small"),
+        lp_int(1),
+    ]);
+    let mut b = Vec::new();
+    key(&mut b, 16, b"h", &str_bytes(&lp));
+    key(&mut b, 0, b"after", &str_bytes(b"ok"));
+    let (keys, stats) = import(&rdb_file("0011", &b)).unwrap();
+    assert_eq!(stats.keys_imported, 2);
+    assert_eq!(
+        as_hash(&keys[&b"h".to_vec()].1.value),
+        vec![
+            ("big".to_string(), String::from_utf8(long).unwrap()),
+            ("small".to_string(), "1".to_string()),
+        ]
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -1132,6 +1240,80 @@ fn expired_keys_of_every_type_are_skipped_byte_exactly() {
     assert_eq!(keys.len(), 1);
     let (_, e) = &keys[&b"survivor".to_vec()];
     assert!(matches!(&e.value, RedisValue::String(s) if &s[..] == b"ok"));
+}
+
+#[test]
+fn expired_hashes_with_field_ttls_types_22_to_25_are_skipped() {
+    let far = now_ms() + 3_600_000;
+    let mut bodies: Vec<(u8, Vec<u8>)> = Vec::new();
+    // 22 (METADATA_PRE_GA): len, then (ttl, field, value) with absolute ttls.
+    let mut b22 = len_bytes(2);
+    for (ttl, f, v) in [(0u64, "a", "1"), (far, "b", "2")] {
+        put_len(&mut b22, ttl);
+        put_str(&mut b22, f.as_bytes());
+        put_str(&mut b22, v.as_bytes());
+    }
+    bodies.push((22, b22));
+    // 24 (METADATA): the minimum deadline as an i64 LE first, then ttls
+    // relative to it plus one.
+    let mut b24 = (far as i64).to_le_bytes().to_vec();
+    put_len(&mut b24, 2);
+    for (ttl, f, v) in [(0u64, "a", "1"), (1, "b", "2")] {
+        put_len(&mut b24, ttl);
+        put_str(&mut b24, f.as_bytes());
+        put_str(&mut b24, v.as_bytes());
+    }
+    bodies.push((24, b24));
+    let lp = listpack(&[lp_str(b"f"), lp_str(b"v"), lp_int(far as i64)]);
+    // 23 (LISTPACK_EX_PRE_GA): the field/value/ttl listpack alone.
+    bodies.push((23, str_bytes(&lp)));
+    // 25 (LISTPACK_EX): the minimum deadline, then the listpack.
+    let mut b25 = (far as i64).to_le_bytes().to_vec();
+    put_str(&mut b25, &lp);
+    bodies.push((25, b25));
+
+    let mut b = Vec::new();
+    for (ty, body) in &bodies {
+        expired_key(&mut b, *ty, format!("dead{ty}").as_bytes(), body);
+    }
+    key(&mut b, 0, b"survivor", &str_bytes(b"ok"));
+
+    let (keys, stats) = import(&rdb_file("0012", &b)).unwrap();
+    assert_eq!(stats.keys_expired, 4);
+    assert_eq!(stats.keys_imported, 1);
+    assert_eq!(keys.len(), 1);
+    let (_, e) = &keys[&b"survivor".to_vec()];
+    assert!(matches!(&e.value, RedisValue::String(s) if &s[..] == b"ok"));
+}
+
+#[test]
+fn module_2_float_opcode_is_four_bytes() {
+    // `RM_SaveFloat` writes RDB_MODULE_OPCODE_FLOAT (3) and a 4-byte
+    // float; only RDB_MODULE_OPCODE_DOUBLE (4) is 8 bytes.
+    let mut body = len_bytes(0x1234_5678_9abc);
+    put_len(&mut body, 3); // float
+    body.extend_from_slice(&1.5f32.to_le_bytes());
+    put_len(&mut body, 5); // string
+    put_str(&mut body, b"module-data");
+    put_len(&mut body, 4); // double
+    body.extend_from_slice(&2.5f64.to_le_bytes());
+    put_len(&mut body, 0); // EOF
+
+    for expired in [false, true] {
+        let mut b = Vec::new();
+        if expired {
+            expired_key(&mut b, 7, b"m", &body);
+        } else {
+            key(&mut b, 7, b"m", &body);
+        }
+        key(&mut b, 0, b"after", &str_bytes(b"ok"));
+        let (keys, stats) = import(&rdb_file("0011", &b)).unwrap();
+        assert_eq!(stats.keys_imported, 1);
+        assert_eq!(stats.keys_skipped, usize::from(!expired));
+        assert_eq!(stats.keys_expired, usize::from(expired));
+        let (_, e) = &keys[&b"after".to_vec()];
+        assert!(matches!(&e.value, RedisValue::String(s) if &s[..] == b"ok"));
+    }
 }
 
 #[test]

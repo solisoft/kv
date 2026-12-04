@@ -559,6 +559,24 @@ fn skip_value<R: io::Read>(reader: &mut RdbReader<R>, type_code: u8) -> io::Resu
                 reader.read_string_raw()?;
             }
         }
+        // Hashes with field TTLs, laid out as `read_value` decodes them.
+        TYPE_HASH_METADATA | TYPE_HASH_METADATA_PRE_GA => {
+            if type_code == TYPE_HASH_METADATA {
+                read_ms_time(reader)?; // minimum deadline
+            }
+            let len = reader.read_length()?;
+            for _ in 0..len {
+                reader.read_length()?; // ttl
+                reader.read_string_raw()?; // field
+                reader.read_string_raw()?; // value
+            }
+        }
+        TYPE_HASH_LISTPACK_EX | TYPE_HASH_LISTPACK_EX_PRE_GA => {
+            if type_code == TYPE_HASH_LISTPACK_EX {
+                read_ms_time(reader)?; // minimum deadline
+            }
+            reader.read_string_raw()?;
+        }
         // Streams — skip the complex structure
         TYPE_STREAM_LISTPACKS
         | TYPE_STREAM_LISTPACKS_2
@@ -663,8 +681,12 @@ fn skip_module_2<R: io::Read>(reader: &mut RdbReader<R>) -> io::Result<()> {
                 // Signed/unsigned int
                 reader.read_length()?;
             }
-            3 | 4 => {
-                // Float / Double
+            3 => {
+                // Float: `RM_SaveFloat` writes a 4-byte float.
+                reader.skip(4)?;
+            }
+            4 => {
+                // Double: 8 bytes.
                 reader.skip(8)?;
             }
             5 => {

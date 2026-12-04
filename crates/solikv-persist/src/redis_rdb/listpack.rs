@@ -45,6 +45,7 @@ pub fn decode_listpack(data: &[u8]) -> io::Result<Vec<Bytes>> {
             break;
         }
 
+        let entry_start = pos;
         let enc = data[pos];
 
         if enc & 0x80 == 0 {
@@ -203,23 +204,34 @@ pub fn decode_listpack(data: &[u8]) -> io::Result<Vec<Bytes>> {
             }
         }
 
-        // Skip back-length varint: read bytes until high bit is 0
-        loop {
-            if pos >= data.len() {
-                return Err(io::Error::new(
-                    io::ErrorKind::InvalidData,
-                    "listpack: truncated back-length",
-                ));
-            }
-            let b = data[pos];
-            pos += 1;
-            if b & 0x80 == 0 {
-                break;
-            }
+        // Skip the back-length. Redis writes it to be read right to left
+        // (the first byte has its high bit clear, the others set), so it
+        // cannot be delimited reading forwards: its size follows from the
+        // length of the entry just decoded.
+        let backlen = backlen_size(pos - entry_start);
+        if pos + backlen > data.len() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "listpack: truncated back-length",
+            ));
         }
+        pos += backlen;
     }
 
     Ok(entries)
+}
+
+/// How many bytes `lpEncodeBacklen` (Redis' listpack.c) uses for the
+/// back-length of an entry of `len` bytes (encoding + data). Redis' bounds
+/// are `<= 127`, `< 16383`, `< 2097151` and `< 268435455`, not powers of two.
+fn backlen_size(len: usize) -> usize {
+    match len {
+        0..=127 => 1,
+        128..=16_382 => 2,
+        16_383..=2_097_150 => 3,
+        2_097_151..=268_435_454 => 4,
+        _ => 5,
+    }
 }
 
 #[cfg(test)]
@@ -239,8 +251,16 @@ mod tests {
                     body.push(*v as u8); // 0xxxxxxx encoding
                 }
                 ListpackItem::Str(s) => {
-                    assert!(s.len() < 64);
-                    body.push(0x80 | s.len() as u8); // 10xxxxxx encoding
+                    if s.len() < 64 {
+                        body.push(0x80 | s.len() as u8); // 10xxxxxx encoding
+                    } else if s.len() < 4096 {
+                        // 1110xxxx + 1 byte (LP_ENCODING_12BIT_STR)
+                        body.push(0xE0 | (s.len() >> 8) as u8);
+                        body.push(s.len() as u8);
+                    } else {
+                        body.push(0xF0); // LP_ENCODING_32BIT_STR
+                        body.extend_from_slice(&(s.len() as u32).to_le_bytes());
+                    }
                     body.extend_from_slice(s);
                 }
             }
@@ -266,21 +286,58 @@ mod tests {
         Str(&'a [u8]),
     }
 
-    fn encode_backlen(buf: &mut Vec<u8>, mut len: usize) {
-        if len <= 127 {
-            buf.push(len as u8);
-            return;
+    /// `lpEncodeBacklen` from Redis' listpack.c, byte for byte: the
+    /// high-order 7-bit group comes first with its top bit clear, each
+    /// lower group follows with its top bit set, so that `lpDecodeBacklen`
+    /// can read it right to left from the entry's last byte. Note Redis'
+    /// bounds (`< 16383`, not `< 16384`, and so on).
+    fn encode_backlen(buf: &mut Vec<u8>, len: usize) {
+        let l = len as u64;
+        if l <= 127 {
+            buf.push(l as u8);
+        } else if l < 16383 {
+            buf.extend_from_slice(&[(l >> 7) as u8, ((l & 127) | 128) as u8]);
+        } else if l < 2097151 {
+            buf.extend_from_slice(&[
+                (l >> 14) as u8,
+                (((l >> 7) & 127) | 128) as u8,
+                ((l & 127) | 128) as u8,
+            ]);
+        } else if l < 268435455 {
+            buf.extend_from_slice(&[
+                (l >> 21) as u8,
+                (((l >> 14) & 127) | 128) as u8,
+                (((l >> 7) & 127) | 128) as u8,
+                ((l & 127) | 128) as u8,
+            ]);
+        } else {
+            buf.extend_from_slice(&[
+                (l >> 28) as u8,
+                (((l >> 21) & 127) | 128) as u8,
+                (((l >> 14) & 127) | 128) as u8,
+                (((l >> 7) & 127) | 128) as u8,
+                ((l & 127) | 128) as u8,
+            ]);
         }
-        loop {
-            let byte = (len & 0x7F) as u8;
-            len >>= 7;
-            if len > 0 {
-                buf.push(byte | 0x80);
-            } else {
-                buf.push(byte);
-                break;
-            }
-        }
+    }
+
+    #[test]
+    fn test_listpack_multibyte_backlen() {
+        // A 200-byte string: 12-bit header (2 bytes) + 200 = 202-byte entry,
+        // whose back-length Redis writes as [202 >> 7, (202 & 127) | 128].
+        let long = vec![b'x'; 200];
+        let lp = build_listpack(&[
+            ListpackItem::Str(&long),
+            ListpackItem::Str(b"next"),
+            ListpackItem::Uint(7),
+        ]);
+        assert_eq!(&lp[6..8], &[0xE0, 200]);
+        assert_eq!(&lp[208..210], &[0x01, 0xCA]);
+        let result = decode_listpack(&lp).unwrap();
+        assert_eq!(
+            result,
+            vec![Bytes::from(long), Bytes::from("next"), Bytes::from("7")]
+        );
     }
 
     #[test]
