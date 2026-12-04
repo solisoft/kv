@@ -179,13 +179,12 @@
       canvas.style.height = height + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Scale diamond footprint to fill the hero generously across all viewports
+      // Scale diamond footprint to fill the centered hero generously across all viewports
       var span = Math.max(width * 0.96, height * 1.18);
       tileW = Math.max(28, Math.min(66, span / 17.0));
       tileH = tileW * 0.48;
-      // Offset slightly toward the open right/center stage on wide screens
-      originX = width >= 1024 ? width * 0.55 : width * 0.5;
-      originY = Math.min(height * 0.50, 470);
+      originX = width * 0.5;
+      originY = Math.min(height * 0.44, 435);
     }
 
     // -------------------------------------------------------------------------

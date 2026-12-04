@@ -1,4 +1,4 @@
-<!-- Asymmetric Split Hero over 3D Isometric Silicon Memory Lattice -->
+<!-- Centered Hero over 3D Isometric Silicon Memory Lattice -->
 <section class="hero">
   <div class="hero-bg" aria-hidden="true" data-kv-hero-bg>
     <div class="hero-bg-aurora"></div>
@@ -7,64 +7,61 @@
   </div>
 
   <div class="wrap">
-    <div class="hero-grid">
-      <!-- Left: Editorial Systems Typography & Live Telemetry -->
-      <div>
-        <div class="hero-kicker">
-          <span class="hero-kicker-dot" aria-hidden="true"></span>
-          <span>SOLIKV <span id="hero-version">v0.6.3</span></span>
-          <span class="hero-kicker-sep">//</span>
-          <span>RESP2 &amp; RESP3</span>
-          <span class="hero-kicker-sep">//</span>
-          <span>RUST</span>
+    <div class="hero-center">
+      <div class="hero-kicker">
+        <span class="hero-kicker-dot" aria-hidden="true"></span>
+        <span>SOLIKV <span id="hero-version">v0.6.3</span></span>
+        <span class="hero-kicker-sep">//</span>
+        <span>RESP2 &amp; RESP3</span>
+        <span class="hero-kicker-sep">//</span>
+        <span>SHARDED RUST ENGINE</span>
+      </div>
+
+      <h1 class="hero-title">
+        In-memory speed.
+        <span class="hero-title-accent">Every core engaged.</span>
+      </h1>
+
+      <p class="hero-lead">
+        A sharded Redis-protocol server written in Rust. One shard per CPU core,
+        <strong>253 commands</strong>, Lua 5.1 scripting, AOF + RDB persistence,
+        16,384-slot Cluster, TLS 1.3 &amp; ACLs, and a native JSON REST API.
+      </p>
+
+      <div class="hero-actions">
+        <a href="/docs/getting-started" class="btn btn-primary">Get Started &rarr;</a>
+        <a href="#benchmarks" class="btn btn-outline">Inspect Benchmarks</a>
+        <a href="/docs" class="btn btn-link">Documentation &rarr;</a>
+      </div>
+
+      <div class="cli-box">
+        <div class="cli-scroll">
+          <span class="cli-prompt" aria-hidden="true">$</span>
+          <code id="install-cmd">curl -sSL https://raw.githubusercontent.com/solisoft/kv/main/install.sh | sh &amp;&amp; solikv --bind 127.0.0.1</code>
         </div>
+        <button type="button" class="copy-btn" onclick="copyInstall(this)">Copy</button>
+      </div>
 
-        <h1 class="hero-title">
-          In-memory speed.
-          <span class="hero-title-accent">Every core engaged.</span>
-        </h1>
-
-        <p class="hero-lead">
-          A sharded Redis-protocol server written in Rust. One shard per CPU core,
-          <strong>253 commands</strong>, Lua 5.1 scripting, AOF + RDB persistence,
-          16,384-slot Cluster, TLS 1.3 &amp; ACLs, and a native JSON REST API.
-        </p>
-
-        <div class="hero-actions">
-          <a href="/docs/getting-started" class="btn btn-primary">Get Started &rarr;</a>
-          <a href="#benchmarks" class="btn btn-outline">Inspect Benchmarks</a>
-          <a href="/docs" class="btn btn-link">Documentation</a>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-val accent">3.64M/s</div>
+          <div class="hero-stat-lbl">SET hot key (2.7&times; Redis 8)</div>
         </div>
-
-        <div class="cli-box">
-          <div class="cli-scroll">
-            <span class="cli-prompt" aria-hidden="true">$</span>
-            <code id="install-cmd">curl -sSL https://raw.githubusercontent.com/solisoft/kv/main/install.sh | sh &amp;&amp; solikv --bind 127.0.0.1</code>
-          </div>
-          <button type="button" class="copy-btn" onclick="copyInstall(this)">Copy</button>
+        <div class="hero-stat">
+          <div class="hero-stat-val">0.06ms</div>
+          <div class="hero-stat-lbl">p50 latency (50 clients)</div>
         </div>
-
-        <div class="hero-stats">
-          <div class="hero-stat">
-            <div class="hero-stat-val accent">3.64M/s</div>
-            <div class="hero-stat-lbl">SET hot key (2.7&times; Redis 8)</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-val">0.06ms</div>
-            <div class="hero-stat-lbl">p50 latency (50 clients)</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-val amber">253</div>
-            <div class="hero-stat-lbl">Redis 7/8 commands</div>
-          </div>
-          <div class="hero-stat">
-            <div class="hero-stat-val">97%</div>
-            <div class="hero-stat-lbl">Line coverage (1,220 tests)</div>
-          </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val amber">253</div>
+          <div class="hero-stat-lbl">Redis 7/8 commands</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">97%</div>
+          <div class="hero-stat-lbl">Line coverage (1,220 tests)</div>
         </div>
       </div>
 
-      <!-- Right: Wire & Shard Inspector Console -->
+      <!-- Centered Wire & Shard Inspector Console -->
       <div class="inspector-wrap">
         <div class="code-window">
           <div class="inspector-top">
@@ -189,9 +186,9 @@
 </section>
 
 <!-- Section 1: 4-Stage Architectural Execution Path -->
-<section id="pipeline" class="sec">
+<section id="pipeline" class="sec sec-glow-teal">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head reveal">
       <div>
         <span class="sec-eyebrow">01 // Execution architecture</span>
         <h2>Inside a sub-millisecond write.</h2>
@@ -201,42 +198,73 @@
       </p>
     </div>
 
-    <div class="pipeline-frame">
-      <div class="pipe-step">
-        <div class="pipe-num">STEP 01 <span>INGRESS</span></div>
-        <h3>Multi-Core Network I/O</h3>
-        <p>Tokio workers read sockets, terminate TLS 1.3, enforce ACL rules, and parse RESP2/RESP3 frames in parallel across all CPU cores.</p>
-        <span class="pipe-tag">Zero-copy command dispatch</span>
-      </div>
+    <div class="pipeline-stage reveal">
+      <div class="pipeline-bus" aria-hidden="true"></div>
+      <div class="pipeline-frame">
+        <div class="pipe-step glow-card">
+          <div>
+            <div class="pipe-top">
+              <div class="pipe-icon" aria-hidden="true">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              </div>
+              <span class="pipe-num">01 / INGRESS</span>
+            </div>
+            <h3>Multi-Core Network I/O</h3>
+            <p>Tokio workers read sockets, terminate TLS 1.3, enforce ACL rules, and parse RESP2/RESP3 frames in parallel across every CPU core.</p>
+          </div>
+          <span class="pipe-tag">Zero-copy dispatch</span>
+        </div>
 
-      <div class="pipe-step">
-        <div class="pipe-num">STEP 02 <span>HASH</span></div>
-        <h3>CRC16 Slot Routing</h3>
-        <p>Keys hash via Redis Cluster&rsquo;s 16,384-slot CRC16 algorithm (with <code>{hash_tag}</code> support) straight to one shard per core.</p>
-        <span class="pipe-tag">16,384 cluster slots</span>
-      </div>
+        <div class="pipe-step glow-card">
+          <div>
+            <div class="pipe-top">
+              <div class="pipe-icon sky" aria-hidden="true">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h16m-4-6l4 4m0 0l-4 4m4-4H10"/></svg>
+              </div>
+              <span class="pipe-num">02 / ROUTE</span>
+            </div>
+            <h3>CRC16 Slot Routing</h3>
+            <p>Keys hash via Redis Cluster&rsquo;s 16,384-slot CRC16 algorithm (with <code>{hash_tag}</code> support) straight to one shard per core.</p>
+          </div>
+          <span class="pipe-tag">16,384 cluster slots</span>
+        </div>
 
-      <div class="pipe-step">
-        <div class="pipe-num">STEP 03 <span>SHARD</span></div>
-        <h3>Batched Lock Holds</h3>
-        <p>Consecutive pipelined commands hitting the same shard execute under a single <code>parking_lot</code> lock hold with incremental keyspace rehashing and <code>mimalloc</code>.</p>
-        <span class="pipe-tag">3.64M SET/s on 1 hot key</span>
-      </div>
+        <div class="pipe-step glow-card">
+          <div>
+            <div class="pipe-top">
+              <div class="pipe-icon amber" aria-hidden="true">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+              </div>
+              <span class="pipe-num">03 / SHARD</span>
+            </div>
+            <h3>Batched Lock Holds</h3>
+            <p>Consecutive pipelined commands hitting the same shard execute under a single <code>parking_lot</code> lock hold with incremental keyspace rehashing and <code>mimalloc</code>.</p>
+          </div>
+          <span class="pipe-tag amber">3.64M SET/s hot key</span>
+        </div>
 
-      <div class="pipe-step">
-        <div class="pipe-num">STEP 04 <span>DURABILITY</span></div>
-        <h3>Per-Shard AOF &amp; Stepped RDB</h3>
-        <p>Mutations append to per-shard AOF buffers flushed by a background writer that sleeps when idle (~53 wake-ups/s); RDB snapshots step shard-by-shard without fork spikes.</p>
-        <span class="pipe-tag">AOF manifest + RDB</span>
+        <div class="pipe-step glow-card">
+          <div>
+            <div class="pipe-top">
+              <div class="pipe-icon violet" aria-hidden="true">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+              </div>
+              <span class="pipe-num">04 / DURABLE</span>
+            </div>
+            <h3>Per-Shard AOF &amp; RDB</h3>
+            <p>Mutations append to per-shard AOF buffers flushed by a background writer that sleeps when idle (~53 wake-ups/s); RDB snapshots step shard-by-shard.</p>
+          </div>
+          <span class="pipe-tag">AOF manifest + RDB</span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- Section 2: Precision Comparative Benchmark Instrument -->
-<section id="benchmarks" class="sec">
+<section id="benchmarks" class="sec sec-glow-amber">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head reveal">
       <div>
         <span class="sec-eyebrow">02 // Measured benchmarks</span>
         <h2>Side-by-side vs Redis 7.4 &amp; 8.10.</h2>
@@ -246,7 +274,37 @@
       </p>
     </div>
 
-    <div class="bench-frame">
+    <!-- 3 Highlight KPI Cards -->
+    <div class="bench-kpis reveal">
+      <div class="kpi-card glow-card">
+        <div class="kpi-top">
+          <span class="kpi-val">3.64M/s</span>
+          <span class="kpi-pill">2.7&times; vs Redis 8</span>
+        </div>
+        <div class="kpi-label">SET on one hot key (6 threads, P=32)</div>
+        <div class="kpi-sub">Redis 8.10: 1.35M/s &middot; Redis 7.4: 1.54M/s</div>
+      </div>
+
+      <div class="kpi-card glow-card">
+        <div class="kpi-top">
+          <span class="kpi-val">5.71M/s</span>
+          <span class="kpi-pill">1.9&times; vs Redis 8</span>
+        </div>
+        <div class="kpi-label">GET on one hot key (6 threads, P=32)</div>
+        <div class="kpi-sub">Redis 8.10: 3.07M/s &middot; Redis 7.4: 3.07M/s</div>
+      </div>
+
+      <div class="kpi-card amber glow-card">
+        <div class="kpi-top">
+          <span class="kpi-val">2.80 ms</span>
+          <span class="kpi-pill amber">Lowest worst-case</span>
+        </div>
+        <div class="kpi-label">Worst GET latency during BGSAVE (1M keys)</div>
+        <div class="kpi-sub">Redis 8.10: 3.41 ms &middot; Redis 7.4: 5.08 ms</div>
+      </div>
+    </div>
+
+    <div class="bench-frame reveal">
       <div class="bench-toolbar">
         <div class="bench-tabs" role="tablist" aria-label="Benchmark suite">
           <button type="button" class="bench-tab active" data-suite="hotkey">One Hot Key (P=32)</button>
@@ -254,9 +312,12 @@
           <button type="button" class="bench-tab" data-suite="structures">Data Structures</button>
           <button type="button" class="bench-tab" data-suite="latency">Latency Under Save</button>
         </div>
-        <div class="bench-legend">
-          <span><i class="legend-dot" style="background:var(--teal-hi);"></i>SoliKV</span>
-          <span><i class="legend-dot" style="background:#475569;"></i>Redis 8.10</span>
+        <div class="bench-toolbar-right">
+          <div class="bench-legend">
+            <span><i class="legend-dot" style="background:var(--teal-hi);"></i>SoliKV</span>
+            <span><i class="legend-dot" style="background:#475569;"></i>Redis 8.10</span>
+          </div>
+          <button type="button" class="copy-btn" id="bench-replay-btn">Replay</button>
         </div>
       </div>
 
@@ -272,109 +333,154 @@
   </div>
 </section>
 
-<!-- Section 3: Protocol Surface & Production Readiness Ledger -->
-<section id="surface" class="sec">
+<!-- Section 3: Protocol Surface & Production Readiness Rail -->
+<section id="surface" class="sec sec-glow-teal">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head reveal">
       <div>
         <span class="sec-eyebrow">03 // Surface &amp; engineering rigor</span>
         <h2>Ten structures. Zero third-party sidecars.</h2>
       </div>
       <p class="sec-sub">
-        Everything clients expect from Redis 7.x and 8.x, audited daily with <code>cargo audit --deny warnings</code> and backed by 1,220 tests.
+        Everything clients expect from Redis 7.x and 8.x, audited daily with <code>cargo audit --deny warnings</code> and backed by 1,220 automated tests.
       </p>
     </div>
 
-    <div class="surface-grid">
-      <!-- Left: 10 Data Structures Matrix -->
+    <div class="surface-grid reveal">
+      <!-- Left: 10 Glass Data Structure Tiles -->
       <div>
-        <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">
-          Built-in Data Structures (RESP + REST)
+        <div class="col-label">
+          Built-in Data Structures
+          <span>RESP2/3 + JSON REST</span>
         </div>
         <div class="dtype-matrix">
-          <div class="dtype-cell">
-            <div class="dtype-name">Strings</div>
+          <div class="dtype-cell glow-card">
+            <div class="dtype-head">
+              <div class="dtype-title-group"><span class="dtype-dot"></span><span class="dtype-name">Strings</span></div>
+              <span class="dtype-badge">In-place</span>
+            </div>
             <div class="dtype-cmds">GET · SET · INCR · APPEND · LCS</div>
           </div>
-          <div class="dtype-cell">
-            <div class="dtype-name">Bitmaps</div>
+
+          <div class="dtype-cell glow-card">
+            <div class="dtype-head">
+              <div class="dtype-title-group"><span class="dtype-dot sky"></span><span class="dtype-name">Bitmaps</span></div>
+              <span class="dtype-badge">Bit-level</span>
+            </div>
             <div class="dtype-cmds">SETBIT · BITFIELD · BITPOS · BITOP</div>
           </div>
-          <div class="dtype-cell">
-            <div class="dtype-name">Hashes + Field TTL</div>
+
+          <div class="dtype-cell glow-card">
+            <div class="dtype-head">
+              <div class="dtype-title-group"><span class="dtype-dot amber"></span><span class="dtype-name">Hashes</span></div>
+              <span class="dtype-badge">Field TTL</span>
+            </div>
             <div class="dtype-cmds">HSET · HEXPIRE · HGETDEL · HSETEX</div>
           </div>
-          <div class="dtype-cell">
-            <div class="dtype-name">Lists</div>
+
+          <div class="dtype-cell glow-card">
+            <div class="dtype-head">
+              <div class="dtype-title-group"><span class="dtype-dot"></span><span class="dtype-name">Lists</span></div>
+              <span class="dtype-badge">Blocking</span>
+            </div>
             <div class="dtype-cmds">LPUSH · BLPOP · BLMOVE · BLMPOP</div>
           </div>
-          <div class="dtype-cell">
-            <div class="dtype-name">Sets</div>
+
+          <div class="dtype-cell glow-card">
+            <div class="dtype-head">
+              <div class="dtype-title-group"><span class="dtype-dot sky"></span><span class="dtype-name">Sets</span></div>
+              <span class="dtype-badge">Algebra</span>
+            </div>
             <div class="dtype-cmds">SADD · SINTER · SPOP · SSCAN</div>
           </div>
-          <div class="dtype-cell">
-            <div class="dtype-name">Sorted Sets</div>
+
+          <div class="dtype-cell glow-card">
+            <div class="dtype-head">
+              <div class="dtype-title-group"><span class="dtype-dot amber"></span><span class="dtype-name">Sorted Sets</span></div>
+              <span class="dtype-badge">Order-stat</span>
+            </div>
             <div class="dtype-cmds">ZADD · ZRANGE · BZPOPMIN · ZMPOP</div>
           </div>
-          <div class="dtype-cell">
-            <div class="dtype-name">Streams</div>
+
+          <div class="dtype-cell glow-card">
+            <div class="dtype-head">
+              <div class="dtype-title-group"><span class="dtype-dot violet"></span><span class="dtype-name">Streams</span></div>
+              <span class="dtype-badge">Groups</span>
+            </div>
             <div class="dtype-cmds">XADD · XREADGROUP · XAUTOCLAIM</div>
           </div>
-          <div class="dtype-cell">
-            <div class="dtype-name">Geospatial</div>
+
+          <div class="dtype-cell glow-card">
+            <div class="dtype-head">
+              <div class="dtype-title-group"><span class="dtype-dot"></span><span class="dtype-name">Geospatial</span></div>
+              <span class="dtype-badge">Radius</span>
+            </div>
             <div class="dtype-cmds">GEOADD · GEOSEARCH · GEODIST</div>
           </div>
-          <div class="dtype-cell">
-            <div class="dtype-name">HyperLogLog</div>
+
+          <div class="dtype-cell glow-card">
+            <div class="dtype-head">
+              <div class="dtype-title-group"><span class="dtype-dot sky"></span><span class="dtype-name">HyperLogLog</span></div>
+              <span class="dtype-badge">64-bit HLL</span>
+            </div>
             <div class="dtype-cmds">PFADD · PFCOUNT · PFMERGE</div>
           </div>
-          <div class="dtype-cell">
-            <div class="dtype-name">Bloom Filters</div>
+
+          <div class="dtype-cell glow-card">
+            <div class="dtype-head">
+              <div class="dtype-title-group"><span class="dtype-dot violet"></span><span class="dtype-name">Bloom Filters</span></div>
+              <span class="dtype-badge">Native BF.*</span>
+            </div>
             <div class="dtype-cmds">BF.RESERVE · BF.ADD · BF.EXISTS</div>
           </div>
         </div>
       </div>
 
-      <!-- Right: Production Readiness Ledger -->
+      <!-- Right: Production & Security Rail -->
       <div>
-        <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">
-          Production &amp; Security Ledger
+        <div class="col-label">
+          Production &amp; Security Rail
+          <span>Hardened defaults</span>
         </div>
         <div class="ledger">
-          <div class="ledger-row">
-            <span class="ledger-idx">01</span>
-            <div>
+          <div class="ledger-row glow-card">
+            <div class="ledger-head">
               <strong>TLS 1.3 &amp; mTLS CN Authentication</strong>
-              <span>End-to-end TLS across RESP, REST, replication, and cluster bus, with Redis 8&rsquo;s <code>tls-auth-clients-user</code> CN mapping and HMAC bus envelopes.</span>
+              <span class="ledger-chip teal">TLS + HMAC</span>
             </div>
+            <p>End-to-end TLS across RESP, REST, replication, and cluster bus, with Redis 8&rsquo;s <code>tls-auth-clients-user</code> CN mapping and HMAC bus envelopes.</p>
           </div>
-          <div class="ledger-row">
-            <span class="ledger-idx">02</span>
-            <div>
+
+          <div class="ledger-row glow-card">
+            <div class="ledger-head">
               <strong>Fine-Grained ACLs &amp; Protected Mode</strong>
-              <span>Per-user command, category, key, channel rules and selectors; protected mode refuses non-loopback binds without a password; DNS-rebinding guard on REST.</span>
+              <span class="ledger-chip">Zero-trust</span>
             </div>
+            <p>Per-user command, category, key, channel rules and selectors; protected mode refuses non-loopback binds without a password; DNS-rebinding guard on REST.</p>
           </div>
-          <div class="ledger-row">
-            <span class="ledger-idx">03</span>
-            <div>
+
+          <div class="ledger-row glow-card">
+            <div class="ledger-head">
               <strong>Direct Redis <code>dump.rdb</code> Migration</strong>
-              <span>Boot directly from an existing Redis 7 RDB snapshot with <code>--import-redis-rdb</code>, including listpack entries and hash field TTLs.</span>
+              <span class="ledger-chip teal">1 CLI flag</span>
             </div>
+            <p>Boot directly from an existing Redis 7 RDB snapshot with <code>--import-redis-rdb</code>, including listpack entries and hash field TTLs.</p>
           </div>
-          <div class="ledger-row">
-            <span class="ledger-idx">04</span>
-            <div>
-              <strong>All 8 Eviction Policies &amp; Keyspace Events</strong>
-              <span><code>maxmemory</code> with LRU/LFU/random/TTL eviction, active expiry (<code>--hz</code>), <code>CLIENT TRACKING</code>, <code>SLOWLOG</code>, <code>LATENCY</code>, and <code>MONITOR</code>.</span>
+
+          <div class="ledger-row glow-card">
+            <div class="ledger-head">
+              <strong>All 8 Eviction Policies &amp; Observability</strong>
+              <span class="ledger-chip">/metrics</span>
             </div>
+            <p><code>maxmemory</code> with LRU/LFU/random/TTL eviction, active expiry (<code>--hz</code>), <code>CLIENT TRACKING</code>, <code>SLOWLOG</code>, <code>LATENCY</code>, and Prometheus <code>/metrics</code>.</p>
           </div>
-          <div class="ledger-row">
-            <span class="ledger-idx">05</span>
-            <div>
-              <strong>97% Line Coverage &amp; Zero RustSec Advisories</strong>
-              <span>1,220 automated tests across all 8 workspace crates and daily CI <code>cargo audit --deny warnings</code>.</span>
+
+          <div class="ledger-row glow-card">
+            <div class="ledger-head">
+              <strong>97% Line Coverage &amp; Daily Audit</strong>
+              <span class="ledger-chip teal">0 RustSec</span>
             </div>
+            <p>1,220 automated tests across all 8 workspace crates, idle sleep down to ~53 wake-ups/s, and daily CI <code>cargo audit --deny warnings</code>.</p>
           </div>
         </div>
       </div>
@@ -382,19 +488,25 @@
   </div>
 </section>
 
-<!-- Section 4: Deploy Dock -->
+<!-- Section 4: Deploy Dock & Closing Isometric CTA -->
 <section id="install" class="sec">
   <div class="wrap">
-    <div class="deploy-grid">
+    <div class="deploy-grid reveal">
       <div>
         <span class="sec-eyebrow">04 // Single binary</span>
         <h2>Deploy in seconds.<br />Keep your existing config.</h2>
-        <p style="color:var(--text-muted);margin:14px 0 24px;font-size:0.96rem;">
+        <p style="color:var(--text-muted);margin:14px 0 24px;font-size:0.96rem;line-height:1.62;">
           Pass a stock <code>redis.conf</code> as the first argument, run the unprivileged Docker container (UID 10001), or compile a native Rust binary with thin LTO.
         </p>
         <div style="display:flex;gap:12px;flex-wrap:wrap;">
           <a href="/docs/getting-started" class="btn btn-primary">Installation Guide &rarr;</a>
           <a href="/docs/commands" class="btn btn-outline">Command Reference</a>
+        </div>
+        <div class="deploy-links">
+          <a href="/docs/tcp-protocol" class="deploy-pill">RESP2 / RESP3 &rarr;</a>
+          <a href="/docs/api" class="deploy-pill">REST API &rarr;</a>
+          <a href="/docs/persistence" class="deploy-pill">AOF &amp; RDB &rarr;</a>
+          <a href="/docs/clustering" class="deploy-pill">Cluster &amp; PSYNC &rarr;</a>
         </div>
       </div>
 
@@ -448,11 +560,27 @@
         </div>
       </div>
     </div>
+
+    <!-- Closing Isometric CTA Banner -->
+    <div class="closing-cta reveal">
+      <span class="sec-eyebrow" style="justify-content:center;">Ready for production workloads</span>
+      <h2>Drop-in Redis protocol.<br />Multi-core Rust underneath.</h2>
+      <p>
+        Point your existing Redis client at port 6379 or query the native JSON REST API on port 5020. One static binary, zero external runtime.
+      </p>
+      <div class="hero-actions" style="margin-bottom:0;">
+        <a href="/docs/getting-started" class="btn btn-primary">Start with SoliKV &rarr;</a>
+        <a href="/docs" class="btn btn-outline">Read the Documentation</a>
+        <a href="https://github.com/solisoft/kv" target="_blank" rel="noopener" class="btn btn-link">Star on GitHub &rarr;</a>
+      </div>
+    </div>
   </div>
 </section>
 
 <script>
   (function () {
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     // 1. Hero Inspector Tabs + 3D Isometric Lattice Mode Sync
     var tabs = document.querySelectorAll('.inspector-wrap .tab-btn');
     var panels = document.querySelectorAll('.inspector-wrap .code-panel');
@@ -508,64 +636,76 @@
       });
     };
 
-    // 3. Interactive Multi-Row Benchmark Matrix Instrument
+    // 3. Interactive Multi-Row Benchmark Matrix Instrument (with Delta Badges & Replay)
     var SUITES = {
       hotkey: {
         note: '<strong>One hot key (6 client threads, 96 connections, P=32, 20M ops):</strong> SoliKV leads Redis 8.10 by 1.4–2.7× because I/O and parsing run on every core while execution batches under one shard lock.',
         higherIsBetter: true,
         rows: [
-          { cmd: 'SET',   sub: 'hot key', s: 3.64, solo: '2.00M/s', r7: '1.54M/s', r8: 1.35, sTxt: '3.64M/s', r8Txt: '1.35M/s' },
-          { cmd: 'GET',   sub: 'hot key', s: 5.71, solo: '2.76M/s', r7: '3.07M/s', r8: 3.07, sTxt: '5.71M/s', r8Txt: '3.07M/s' },
-          { cmd: 'INCR',  sub: 'hot key', s: 3.48, solo: '2.05M/s', r7: '1.74M/s', r8: 1.60, sTxt: '3.48M/s', r8Txt: '1.60M/s' },
-          { cmd: 'HSET',  sub: 'hot key', s: 3.20, solo: '1.63M/s', r7: '1.31M/s', r8: 1.27, sTxt: '3.20M/s', r8Txt: '1.27M/s' },
-          { cmd: 'ZADD',  sub: 'hot key', s: 2.96, solo: '1.60M/s', r7: '2.28M/s', r8: 2.10, sTxt: '2.96M/s', r8Txt: '2.10M/s' },
-          { cmd: 'LPUSH', sub: 'hot key', s: 2.28, solo: '1.40M/s', r7: '1.43M/s', r8: 1.35, sTxt: '2.28M/s', r8Txt: '1.35M/s' }
+          { cmd: 'SET',   sub: 'hot key', s: 3.64, solo: '2.00M/s', r8: 1.35, sTxt: '3.64M/s', r8Txt: '1.35M/s' },
+          { cmd: 'GET',   sub: 'hot key', s: 5.71, solo: '2.76M/s', r8: 3.07, sTxt: '5.71M/s', r8Txt: '3.07M/s' },
+          { cmd: 'INCR',  sub: 'hot key', s: 3.48, solo: '2.05M/s', r8: 1.60, sTxt: '3.48M/s', r8Txt: '1.60M/s' },
+          { cmd: 'HSET',  sub: 'hot key', s: 3.20, solo: '1.63M/s', r8: 1.27, sTxt: '3.20M/s', r8Txt: '1.27M/s' },
+          { cmd: 'ZADD',  sub: 'hot key', s: 2.96, solo: '1.60M/s', r8: 2.10, sTxt: '2.96M/s', r8Txt: '2.10M/s' },
+          { cmd: 'LPUSH', sub: 'hot key', s: 2.28, solo: '1.40M/s', r8: 1.35, sTxt: '2.28M/s', r8Txt: '1.35M/s' }
         ]
       },
       pipelined: {
         note: '<strong>Standard redis-benchmark (50 clients, P=16, 2M ops):</strong> SoliKV leads on SET, INCR, LPUSH and HSET; Redis 8.10 edges ahead on SADD while GET and ZADD sit at the client ceiling.',
         higherIsBetter: true,
         rows: [
-          { cmd: 'SET',   sub: 'P=16', s: 1.75, solo: '1.56M/s', r7: '1.32M/s', r8: 1.17, sTxt: '1.75M/s', r8Txt: '1.17M/s' },
-          { cmd: 'GET',   sub: 'P=16', s: 1.75, solo: '1.82M/s', r7: '1.78M/s', r8: 1.77, sTxt: '1.75M/s', r8Txt: '1.77M/s' },
-          { cmd: 'INCR',  sub: 'P=16', s: 1.73, solo: '1.60M/s', r7: '1.45M/s', r8: 1.31, sTxt: '1.73M/s', r8Txt: '1.31M/s' },
-          { cmd: 'HSET',  sub: 'P=16', s: 1.73, solo: '1.26M/s', r7: '1.10M/s', r8: 1.07, sTxt: '1.73M/s', r8Txt: '1.07M/s' },
-          { cmd: 'LPUSH', sub: 'P=16', s: 1.52, solo: '1.41M/s', r7: '1.22M/s', r8: 1.18, sTxt: '1.52M/s', r8Txt: '1.18M/s' },
-          { cmd: 'SADD',  sub: 'P=16', s: 1.69, solo: '1.47M/s', r7: '1.73M/s', r8: 1.81, sTxt: '1.69M/s', r8Txt: '1.81M/s' }
+          { cmd: 'SET',   sub: 'P=16', s: 1.75, solo: '1.56M/s', r8: 1.17, sTxt: '1.75M/s', r8Txt: '1.17M/s' },
+          { cmd: 'GET',   sub: 'P=16', s: 1.75, solo: '1.82M/s', r8: 1.77, sTxt: '1.75M/s', r8Txt: '1.77M/s' },
+          { cmd: 'INCR',  sub: 'P=16', s: 1.73, solo: '1.60M/s', r8: 1.31, sTxt: '1.73M/s', r8Txt: '1.31M/s' },
+          { cmd: 'HSET',  sub: 'P=16', s: 1.73, solo: '1.26M/s', r8: 1.07, sTxt: '1.73M/s', r8Txt: '1.07M/s' },
+          { cmd: 'LPUSH', sub: 'P=16', s: 1.52, solo: '1.41M/s', r8: 1.18, sTxt: '1.52M/s', r8Txt: '1.18M/s' },
+          { cmd: 'SADD',  sub: 'P=16', s: 1.69, solo: '1.47M/s', r8: 1.81, sTxt: '1.69M/s', r8Txt: '1.81M/s' }
         ]
       },
       structures: {
         note: '<strong>Data structure workloads:</strong> SoliKV leads on growing bitmaps/strings, full ZSCAN, SINTER and SPOP; Redis keeps a 13–18% edge on ZRANK and deep ZRANGE.',
         higherIsBetter: false,
         rows: [
-          { cmd: 'APPEND 10MB',  sub: 'lower is faster', s: 34.7,  solo: '23.6 ms', r7: '45.3 ms', r8: 46.5,  sTxt: '34.7 ms',  r8Txt: '46.5 ms',  lowerBetter: true },
-          { cmd: 'SETBIT 10MB',  sub: 'lower is faster', s: 114.0, solo: '104.5 ms',r7: '131.8 ms',r8: 134.1, sTxt: '114.0 ms', r8Txt: '134.1 ms', lowerBetter: true },
-          { cmd: 'ZSCAN 50k',    sub: 'lower is faster', s: 21.1,  solo: '21.6 ms', r7: '37.0 ms', r8: 31.0,  sTxt: '21.1 ms',  r8Txt: '31.0 ms',  lowerBetter: true },
-          { cmd: 'SPOP 100k',    sub: 'lower is faster', s: 118.6, solo: '117.4 ms',r7: '151.5 ms',r8: 153.9, sTxt: '118.6 ms', r8Txt: '153.9 ms', lowerBetter: true },
-          { cmd: 'SINTER',       sub: 'higher is faster',s: 73.6,  solo: '73.6K/s', r7: '63.1K/s', r8: 65.3,  sTxt: '73.6K/s',  r8Txt: '65.3K/s',  lowerBetter: false },
-          { cmd: 'ZRANK 200k',   sub: 'higher is faster',s: 538.0, solo: '607.4K/s',r7: '619.7K/s',r8: 609.7, sTxt: '538.0K/s', r8Txt: '609.7K/s', lowerBetter: false }
+          { cmd: 'APPEND 10MB',  sub: 'lower is faster', s: 34.7,  solo: '23.6 ms',  r8: 46.5,  sTxt: '34.7 ms',  r8Txt: '46.5 ms',  lowerBetter: true },
+          { cmd: 'SETBIT 10MB',  sub: 'lower is faster', s: 114.0, solo: '104.5 ms', r8: 134.1, sTxt: '114.0 ms', r8Txt: '134.1 ms', lowerBetter: true },
+          { cmd: 'ZSCAN 50k',    sub: 'lower is faster', s: 21.1,  solo: '21.6 ms',  r8: 31.0,  sTxt: '21.1 ms',  r8Txt: '31.0 ms',  lowerBetter: true },
+          { cmd: 'SPOP 100k',    sub: 'lower is faster', s: 118.6, solo: '117.4 ms', r8: 153.9, sTxt: '118.6 ms', r8Txt: '153.9 ms', lowerBetter: true },
+          { cmd: 'SINTER',       sub: 'higher is faster',s: 73.6,  solo: '73.6K/s',  r8: 65.3,  sTxt: '73.6K/s',  r8Txt: '65.3K/s',  lowerBetter: false },
+          { cmd: 'ZRANK 200k',   sub: 'higher is faster',s: 538.0, solo: '607.4K/s', r8: 609.7, sTxt: '538.0K/s', r8Txt: '609.7K/s', lowerBetter: false }
         ]
       },
       latency: {
         note: '<strong>Latency seen by 16 concurrent clients:</strong> SoliKV has the lowest worst-case GET during BGSAVE (2.80ms) and SAVE (80.6ms vs 445ms). Known weak spot: refilling right after a 1M-key FLUSHALL (79.9ms vs 6.03ms).',
         higherIsBetter: false,
         rows: [
-          { cmd: 'BGSAVE worst',   sub: '1M keys, GET', s: 2.80, solo: '18.4 ms',  r7: '5.08 ms',  r8: 3.41,  sTxt: '2.80 ms',  r8Txt: '3.41 ms',  lowerBetter: true },
-          { cmd: 'BGSAVE p99.9',   sub: '1M keys, GET', s: 0.84, solo: '803 µs',   r7: '573 µs',   r8: 0.75,  sTxt: '843 µs',   r8Txt: '745 µs',   lowerBetter: true },
-          { cmd: 'SAVE worst',     sub: '1M keys, GET', s: 80.6, solo: '357.3 ms', r7: '551.1 ms', r8: 445.1, sTxt: '80.6 ms',  r8Txt: '445.1 ms', lowerBetter: true },
-          { cmd: '2M list BGSAVE', sub: 'other keys',   s: 4.59, solo: '4.39 ms',  r7: '1.30 ms',  r8: 1.69,  sTxt: '4.59 ms',  r8Txt: '1.69 ms',  lowerBetter: true },
-          { cmd: 'Post-FLUSHALL',  sub: '1M refill SET',s: 79.9, solo: '62.1 ms',  r7: '4.86 ms',  r8: 6.03,  sTxt: '79.9 ms',  r8Txt: '6.03 ms',  lowerBetter: true }
+          { cmd: 'BGSAVE worst',   sub: '1M keys, GET', s: 2.80, solo: '18.4 ms',  r8: 3.41,  sTxt: '2.80 ms',  r8Txt: '3.41 ms',  lowerBetter: true },
+          { cmd: 'BGSAVE p99.9',   sub: '1M keys, GET', s: 0.84, solo: '803 µs',   r8: 0.75,  sTxt: '843 µs',   r8Txt: '745 µs',   lowerBetter: true },
+          { cmd: 'SAVE worst',     sub: '1M keys, GET', s: 80.6, solo: '357.3 ms', r8: 445.1, sTxt: '80.6 ms',  r8Txt: '445.1 ms', lowerBetter: true },
+          { cmd: '2M list BGSAVE', sub: 'other keys',   s: 4.59, solo: '4.39 ms',  r8: 1.69,  sTxt: '4.59 ms',  r8Txt: '1.69 ms',  lowerBetter: true },
+          { cmd: 'Post-FLUSHALL',  sub: '1M refill SET',s: 79.9, solo: '62.1 ms',  r8: 6.03,  sTxt: '79.9 ms',  r8Txt: '6.03 ms',  lowerBetter: true }
         ]
       }
     };
 
+    var activeSuite = 'hotkey';
     var bodyEl = document.getElementById('bench-matrix-body');
     var noteEl = document.getElementById('bench-suite-note');
     var benchTabs = document.querySelectorAll('.bench-tab');
+    var replayBtn = document.getElementById('bench-replay-btn');
 
-    function renderSuite(key) {
+    function formatDelta(s, r8, lowerBetter) {
+      var ratio = lowerBetter ? (r8 / s) : (s / r8);
+      if (ratio >= 1.04) return { txt: ratio.toFixed(1) + '×', up: true };
+      if (ratio >= 0.97) return { txt: '~1.0×', up: true };
+      var pct = Math.round((1 - ratio) * 100);
+      if (ratio < 0.5) return { txt: (1 / ratio).toFixed(1) + '× slower', up: false };
+      return { txt: '−' + pct + '%', up: false };
+    }
+
+    function renderSuite(key, animate) {
       var suite = SUITES[key];
       if (!suite || !bodyEl) return;
+      activeSuite = key;
       if (noteEl) noteEl.innerHTML = suite.note;
 
       var html = '<div class="bench-row head">' +
@@ -573,7 +713,8 @@
         '<div>SoliKV vs Redis 8.10</div>' +
         '<div style="text-align:right">SoliKV</div>' +
         '<div class="hide-sm" style="text-align:right">Redis 8.10</div>' +
-        '<div class="hide-md" style="text-align:right">SoliKV --solo</div>' +
+        '<div class="hide-md" style="text-align:right">--solo</div>' +
+        '<div style="text-align:right">vs R8</div>' +
       '</div>';
 
       suite.rows.forEach(function (r) {
@@ -582,29 +723,45 @@
         var rPct = (r.r8 / maxV * 100).toFixed(1);
         var lower = typeof r.lowerBetter === 'boolean' ? r.lowerBetter : !suite.higherIsBetter;
         var soliWins = lower ? (r.s <= r.r8) : (r.s >= r.r8);
+        var delta = formatDelta(r.s, r.r8, lower);
+        var initW = (animate && !reduceMotion) ? '0%' : null;
 
         html += '<div class="bench-row">' +
           '<div class="bench-cmd">' + r.cmd + '<small>' + r.sub + '</small></div>' +
           '<div class="bench-bars">' +
-            '<div class="b-track"><div class="b-fill solikv" style="width:' + sPct + '%"></div></div>' +
-            '<div class="b-track"><div class="b-fill redis" style="width:' + rPct + '%"></div></div>' +
+            '<div class="b-track"><div class="b-fill solikv" data-target="' + sPct + '%" style="width:' + (initW || (sPct + '%')) + '"></div></div>' +
+            '<div class="b-track"><div class="b-fill redis" data-target="' + rPct + '%" style="width:' + (initW || (rPct + '%')) + '"></div></div>' +
           '</div>' +
           '<div class="bench-num ' + (soliWins ? 'win' : '') + '">' + r.sTxt + '</div>' +
           '<div class="bench-num hide-sm ' + (!soliWins ? 'redis-win' : '') + '">' + r.r8Txt + '</div>' +
           '<div class="bench-num hide-md">' + r.solo + '</div>' +
+          '<div style="text-align:right"><span class="delta-badge ' + (delta.up ? 'up' : 'down') + '">' + delta.txt + '</span></div>' +
         '</div>';
       });
       bodyEl.innerHTML = html;
+
+      if (animate && !reduceMotion) {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            bodyEl.querySelectorAll('.b-fill').forEach(function (el) {
+              el.style.width = el.dataset.target;
+            });
+          });
+        });
+      }
     }
 
     benchTabs.forEach(function (btn) {
       btn.addEventListener('click', function () {
         benchTabs.forEach(function (b) { b.classList.remove('active'); });
         btn.classList.add('active');
-        renderSuite(btn.dataset.suite);
+        renderSuite(btn.dataset.suite, true);
       });
     });
-    renderSuite('hotkey');
+    if (replayBtn) {
+      replayBtn.addEventListener('click', function () { renderSuite(activeSuite, true); });
+    }
+    renderSuite('hotkey', false);
 
     // 4. Deploy Dock Tabs + Active-Tab Copy
     var deployTabs = document.querySelectorAll('[data-deploy]');
@@ -643,6 +800,36 @@
           }, 1600);
         });
       });
+    }
+
+    // 5. Specular Mouse Spotlight on .glow-card elements
+    if (!reduceMotion) {
+      document.querySelectorAll('.glow-card').forEach(function (card) {
+        card.addEventListener('pointermove', function (e) {
+          var r = card.getBoundingClientRect();
+          card.style.setProperty('--spot-x', (e.clientX - r.left).toFixed(1) + 'px');
+          card.style.setProperty('--spot-y', (e.clientY - r.top).toFixed(1) + 'px');
+          card.style.setProperty('--spot-a', '1');
+        }, { passive: true });
+        card.addEventListener('pointerleave', function () {
+          card.style.setProperty('--spot-a', '0');
+        }, { passive: true });
+      });
+    }
+
+    // 6. Scroll Reveal Observer
+    var reveals = document.querySelectorAll('.reveal');
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      reveals.forEach(function (el) { el.classList.add('is-visible'); });
+    } else {
+      var revObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          revObs.unobserve(entry.target);
+        });
+      }, { threshold: 0.12 });
+      reveals.forEach(function (el) { revObs.observe(el); });
     }
   })();
 </script>
