@@ -52,11 +52,13 @@ pub extern "C" fn solikv_set(
     let key_slice = unsafe { core::slice::from_raw_parts(key, key_len) };
     let value_slice = unsafe { core::slice::from_raw_parts(value, value_len) };
 
-    if let Ok(mut store) = get_store().lock() {
-        store.set(key_slice, value_slice);
-        0
-    } else {
-        -1
+    // -1 also when the key is new and the table has no room left for it.
+    match get_store().lock() {
+        Ok(mut store) => match store.set(key_slice, value_slice) {
+            Ok(()) => 0,
+            Err(hashmap::Full) => -1,
+        },
+        Err(_) => -1,
     }
 }
 
