@@ -935,6 +935,12 @@ impl CommandEngine {
         let _depth = Depth;
         // One hash lookup resolves the name: its arm, and its flags.
         let spec = crate::commands::lookup(name);
+        // The table's arity is checked here, once, before any arm runs:
+        // several arms index their first argument unchecked, and a bare
+        // `CONFIG` or `EVAL` used to panic and drop the connection.
+        if spec.is_some_and(|s| !s.arity_ok(args.len())) {
+            return CommandResponse::wrong_arity(&name.to_ascii_lowercase());
+        }
         let id = spec.map_or(Cmd::Unknown, |s| s.id);
         let write = spec.is_some_and(|s| s.is_write())
             || matches!(id, Cmd::EVAL | Cmd::EVALSHA | Cmd::FCALL);
@@ -4677,6 +4683,14 @@ impl CommandEngine {
             self.refresh_session_user(session);
         }
         let spec = crate::commands::lookup(name);
+        // Redis checks the argument count before the ACL; inside MULTI the
+        // error also dooms the transaction, as `queue` and `acl_deny` do.
+        if spec.is_some_and(|s| !s.arity_ok(args.len())) {
+            if session.in_multi() {
+                session.multi_failed = true;
+            }
+            return CommandResponse::wrong_arity(&name.to_ascii_lowercase());
+        }
         let id = spec.map_or(Cmd::Unknown, |s| s.id);
         if !session.user.unrestricted() {
             if let Some(denied) = self.acl_deny(session, spec, args) {

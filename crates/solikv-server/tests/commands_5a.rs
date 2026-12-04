@@ -525,7 +525,13 @@ fn list_family() {
         "[$p,[$3,$2]]"
     );
     assert_eq!(c.cmd(&["LMPOP", "1", "nope", "LEFT"]), "nilarr");
-    assert!(c.cmd(&["LMPOP", "0", "LEFT"]).starts_with("-ERR numkeys"));
+    // LMPOP's arity is -4: two arguments are a count error, as in Redis.
+    assert!(c
+        .cmd(&["LMPOP", "0", "LEFT"])
+        .starts_with("-ERR wrong number of arguments for 'lmpop'"));
+    assert!(c
+        .cmd(&["LMPOP", "0", "x", "LEFT"])
+        .starts_with("-ERR numkeys"));
     assert!(c
         .cmd(&["LMPOP", "1", "p", "LEFT", "COUNT", "0"])
         .starts_with("-ERR count"));

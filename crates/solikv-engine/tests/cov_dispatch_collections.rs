@@ -390,8 +390,9 @@ fn geosearch_options_and_errors() {
     let e = geo_fixture();
     let g = "{g}src";
     let s = |rest: &str| run(&e, &format!("GEOSEARCH {g} {rest}"));
-    assert_syntax(&s("FROMMEMBER"));
-    assert_syntax(&s("FROMLONLAT 15"));
+    // Under GEOSEARCH's arity (-7) Redis answers the argument count first.
+    assert_arity(&s("FROMMEMBER"), "geosearch");
+    assert_arity(&s("FROMLONLAT 15"), "geosearch");
     assert_eq!(
         err(&s("FROMLONLAT x 37 BYRADIUS 1 km")),
         "ERR value is not a valid float"
@@ -415,8 +416,11 @@ fn geosearch_options_and_errors() {
         "ERR value is not a valid float"
     );
     assert_syntax(&s("FROMLONLAT 15 37 BYRADIUS 1 km BOGUS"));
-    assert_syntax(&s("BYRADIUS 1 km"));
-    assert_syntax(&s("FROMMEMBER palermo"));
+    assert_arity(&s("BYRADIUS 1 km"), "geosearch");
+    assert_arity(&s("FROMMEMBER palermo"), "geosearch");
+    // Long enough, but no FROM… / no BY…: a syntax error.
+    assert_syntax(&s("BYRADIUS 1 km ASC WITHCOORD"));
+    assert_syntax(&s("FROMMEMBER palermo ASC COUNT 1"));
 
     let r = arr(&s(
         "FROMMEMBER palermo BYRADIUS 200 km ASC COUNT 1 ANY WITHHASH",
@@ -433,8 +437,9 @@ fn geosearch_options_and_errors() {
 fn geosearchstore_options_and_errors() {
     let e = geo_fixture();
     let ss = |dest: &str, rest: &str| run(&e, &format!("GEOSEARCHSTORE {dest} {{g}}src {rest}"));
-    assert_syntax(&ss("d", "FROMMEMBER"));
-    assert_syntax(&ss("d", "FROMLONLAT 15"));
+    // Under GEOSEARCHSTORE's arity (-8) Redis answers the argument count first.
+    assert_arity(&ss("d", "FROMMEMBER"), "geosearchstore");
+    assert_arity(&ss("d", "FROMLONLAT 15"), "geosearchstore");
     assert_eq!(
         err(&ss("d", "FROMLONLAT x 37 BYRADIUS 1 km")),
         "ERR value is not a valid float"
@@ -458,8 +463,11 @@ fn geosearchstore_options_and_errors() {
         "ERR value is not a valid float"
     );
     assert_syntax(&ss("d", "FROMMEMBER palermo BYRADIUS 1 km BOGUS"));
-    assert_syntax(&ss("d", "BYRADIUS 1 km"));
-    assert_syntax(&ss("d", "FROMMEMBER palermo"));
+    assert_arity(&ss("d", "BYRADIUS 1 km"), "geosearchstore");
+    assert_arity(&ss("d", "FROMMEMBER palermo"), "geosearchstore");
+    // Long enough, but no FROM… / no BY…: a syntax error.
+    assert_syntax(&ss("d", "BYRADIUS 1 km ASC STOREDIST"));
+    assert_syntax(&ss("d", "FROMMEMBER palermo ASC COUNT 1"));
 
     // Same shard as the source (hash tag).
     assert_eq!(
