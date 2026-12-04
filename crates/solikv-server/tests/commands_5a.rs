@@ -121,10 +121,32 @@ impl Server {
     }
 }
 
+/// Stop a server the way an operator would: SIGTERM, then SIGKILL if it has
+/// not exited within five seconds. A SIGKILLed server never runs its exit
+/// hooks, so under `cargo llvm-cov` its coverage would be lost; tests that
+/// mean a crash call `kill()` explicitly.
+fn stop_child(child: &mut Child) {
+    if child.try_wait().ok().flatten().is_some() {
+        return;
+    }
+    let _ = nix::sys::signal::kill(
+        nix::unistd::Pid::from_raw(child.id() as i32),
+        nix::sys::signal::Signal::SIGTERM,
+    );
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while child.try_wait().ok().flatten().is_none() {
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
 impl Drop for Server {
     fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        stop_child(&mut self.child);
     }
 }
 
