@@ -1172,3 +1172,24 @@ fn hll_merge_with_existing_destination() {
     assert!(is_ok(&s.pfset_registers(&b("copy"), regs.to_vec())));
     assert_eq!(int(s.pfcount(&[b("copy")])), 5);
 }
+
+/// PFCOUNT of huge cardinalities. The classic large-range correction,
+/// `-2^32 ln(1 - E/2^32)`, is for 32-bit hashes; these are 64-bit. It
+/// inflated counts above ~143M and, past 2^32, took the log of a negative
+/// number: NaN, counted as 0. Now the raw estimate stands at every size.
+#[test]
+fn hll_count_of_huge_cardinalities_is_the_raw_estimate() {
+    let raw = |reg: u8| {
+        // 2^14 registers, as `HyperLogLogValue::new()` allocates.
+        let m = solikv_core::HyperLogLogValue::new().registers.len() as f64;
+        0.7213 / (1.0 + 1.079 / m) * m * 2f64.powi(reg as i32)
+    };
+    for reg in [15u8, 20, 40] {
+        let mut h = solikv_core::HyperLogLogValue::new();
+        h.registers.iter_mut().for_each(|r| *r = reg);
+        let n = h.count() as f64;
+        let want = raw(reg);
+        assert!((n - want).abs() < 1.0, "registers at {reg}: {n} vs {want}");
+    }
+    assert!(raw(20) > 4_294_967_296.0);
+}

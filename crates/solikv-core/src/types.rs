@@ -635,13 +635,10 @@ impl HyperLogLogValue {
             return lc as u64;
         }
 
-        // Large range correction (not needed for p=14 in practice, but included)
-        let two32 = 4_294_967_296.0_f64; // 2^32
-        if estimate > two32 / 30.0 {
-            let corrected = -two32 * (1.0 - estimate / two32).ln();
-            return corrected as u64;
-        }
-
+        // No large-range correction: the classic `-2^32 ln(1 - E/2^32)`
+        // compensates for collisions of 32-bit hashes, and these are 64-bit
+        // (as in HyperLogLog++ and Redis). It inflated counts above ~143M,
+        // and past 2^32 took the log of a negative number: NaN, counted as 0.
         estimate as u64
     }
 

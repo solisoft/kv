@@ -798,17 +798,6 @@ fn defaults_and_small_helpers() {
 }
 
 #[test]
-fn hll_large_range_correction() {
-    // Every register at 14: the raw estimate (~1.94e8) is past 2^32/30, so
-    // the large-range correction applies and raises it slightly.
-    let mut h = HyperLogLogValue::new();
-    h.registers.iter_mut().for_each(|r| *r = 14);
-    let raw = 0.7213 / (1.0 + 1.079 / 16384.0) * 16384.0 * 16384.0;
-    let n = h.count() as f64;
-    assert!(n > raw && n < raw * 1.1, "{n} vs raw {raw}");
-}
-
-#[test]
 fn loading_guard_nests() {
     assert!(!is_loading());
     {
