@@ -10,17 +10,24 @@ use std::time::{Duration, Instant};
 
 static PORT_COUNTER: AtomicU16 = AtomicU16::new(0);
 
+/// Highest data port handed out: its cluster bus port (+10000) stays below
+/// 32768, where Linux's ephemeral range starts (32768-60999 by default, on
+/// GitHub's runners too). A bus port in that range could be taken by any
+/// test's outgoing connection between the check below and the server's
+/// bind, and the node then failed to start ("server did not start").
+const LAST_PORT: u16 = 32_767 - 10_000;
+
 /// A free port whose cluster bus port (+10000) is free too.
 pub fn next_port() -> u16 {
     let _ = PORT_COUNTER.compare_exchange(
         0,
-        20000 + (std::process::id() % 40) as u16 * 100,
+        20000 + (std::process::id() % 27) as u16 * 100,
         Ordering::SeqCst,
         Ordering::SeqCst,
     );
     loop {
         let port = PORT_COUNTER.fetch_add(1, Ordering::SeqCst);
-        if port > 29_000 {
+        if port > LAST_PORT {
             PORT_COUNTER.store(20_000, Ordering::SeqCst);
             continue;
         }
@@ -73,7 +80,7 @@ impl Server {
         // streams go to one file, or the log would always be empty.
         let log_path = dir.join(format!("stderr-{port}.log"));
         let log = std::fs::File::create(&log_path).unwrap();
-        let child = Command::new(env!("CARGO_BIN_EXE_solikv"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_solikv"))
             .args(["--port", &port.to_string(), "--rest-port", "0"])
             .args(["--bind", "127.0.0.1", "--log-level", "info"])
             .arg("--dir")
@@ -83,9 +90,21 @@ impl Server {
             .stderr(Stdio::from(log))
             .spawn()
             .expect("spawn solikv");
+        // A server that cannot start exits at once (a port taken, a bad
+        // flag): say so with its log, instead of waiting out the deadline
+        // and reporting nothing.
         let deadline = Instant::now() + Duration::from_secs(20);
         while !Self::answers(port) {
-            assert!(Instant::now() < deadline, "server did not start");
+            if let Ok(Some(status)) = child.try_wait() {
+                let log = std::fs::read_to_string(&log_path).unwrap_or_default();
+                panic!("server on port {port} exited before answering ({status}):\n{log}");
+            }
+            if Instant::now() >= deadline {
+                let _ = child.kill();
+                let _ = child.wait();
+                let log = std::fs::read_to_string(&log_path).unwrap_or_default();
+                panic!("server on port {port} did not answer within 20 s:\n{log}");
+            }
             std::thread::sleep(Duration::from_millis(20));
         }
         Self {
