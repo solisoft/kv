@@ -533,21 +533,35 @@ fn mp_bytes(out: &mut Vec<u8>, s: &[u8]) {
     out.extend_from_slice(s);
 }
 
-/// lua-cmsgpack's `table_is_an_array`: every key a positive integer and no
-/// holes (the largest key equals the count). An empty table is an array.
-fn mp_array_len(t: &LuaTable) -> LuaResult<Option<usize>> {
-    let (mut count, mut max) = (0usize, 0usize);
+/// How lua-cmsgpack will pack a table.
+enum MpShape {
+    /// `table_is_an_array`: every key a positive integer and no holes (the
+    /// largest key equals the count). An empty table is an array.
+    Array(usize),
+    /// Anything else: a map of this many pairs.
+    Map(usize),
+}
+
+/// One walk over the table, keeping nothing but counts: every key and value
+/// `pairs` hands back is an mlua reference, and holding them all would run out
+/// of reference slots on a large table.
+fn mp_shape(t: &LuaTable) -> LuaResult<MpShape> {
+    let (mut count, mut max, mut array) = (0usize, 0usize, true);
     for pair in t.clone().pairs::<LuaValue, LuaValue>() {
         let (k, _) = pair?;
-        match as_number(&k) {
-            Some(n) if n > 0.0 && n.fract() == 0.0 => {
-                max = max.max(n as usize);
-                count += 1;
+        count += 1;
+        if array {
+            match as_number(&k) {
+                Some(n) if n > 0.0 && n.fract() == 0.0 => max = max.max(n as usize),
+                _ => array = false,
             }
-            _ => return Ok(None),
         }
     }
-    Ok((max == count).then_some(max))
+    Ok(if array && max == count {
+        MpShape::Array(max)
+    } else {
+        MpShape::Map(count)
+    })
 }
 
 fn mp_encode(out: &mut Vec<u8>, v: &LuaValue, level: usize) -> LuaResult<()> {
@@ -557,8 +571,8 @@ fn mp_encode(out: &mut Vec<u8>, v: &LuaValue, level: usize) -> LuaResult<()> {
         LuaValue::Integer(i) => mp_int(out, *i),
         LuaValue::Number(n) => mp_number(out, *n),
         LuaValue::String(s) => mp_bytes(out, &s.as_bytes()),
-        LuaValue::Table(t) if level < MSGPACK_MAX_NESTING => match mp_array_len(t)? {
-            Some(len) => {
+        LuaValue::Table(t) if level < MSGPACK_MAX_NESTING => match mp_shape(t)? {
+            MpShape::Array(len) => {
                 if len < 16 {
                     out.push(0x90 | len as u8);
                 } else if len <= 0xffff {
@@ -573,12 +587,7 @@ fn mp_encode(out: &mut Vec<u8>, v: &LuaValue, level: usize) -> LuaResult<()> {
                     mp_encode(out, &item, level + 1)?;
                 }
             }
-            None => {
-                let pairs: Vec<(LuaValue, LuaValue)> = t
-                    .clone()
-                    .pairs::<LuaValue, LuaValue>()
-                    .collect::<LuaResult<_>>()?;
-                let len = pairs.len();
+            MpShape::Map(len) => {
                 if len < 16 {
                     out.push(0x80 | len as u8);
                 } else if len <= 0xffff {
@@ -588,7 +597,10 @@ fn mp_encode(out: &mut Vec<u8>, v: &LuaValue, level: usize) -> LuaResult<()> {
                     out.push(0xdf);
                     out.extend_from_slice(&(len as u32).to_be_bytes());
                 }
-                for (k, val) in pairs {
+                // Encode while walking, as cjson does: each pair's references
+                // are released before the next is fetched.
+                for pair in t.clone().pairs::<LuaValue, LuaValue>() {
+                    let (k, val) = pair?;
                     mp_encode(out, &k, level + 1)?;
                     mp_encode(out, &val, level + 1)?;
                 }

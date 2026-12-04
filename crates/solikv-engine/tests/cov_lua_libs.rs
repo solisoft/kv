@@ -330,9 +330,8 @@ fn cmsgpack_packs_strings_arrays_and_maps() {
     );
     assert_eq!(
         head(
-            // Integer keys from 2 make it a map. (With this many string keys
-            // packing currently fails: mp_encode holds every pair as a Lua
-            // reference and runs out of mlua's reference slots.)
+            // Integer keys from 2 make it a map. String keys are covered by
+            // cmsgpack_packs_a_map_past_the_lua_reference_limit.
             "local t = {} for i=2,65537 do t[i] = 1 end return cmsgpack.pack(t)",
             5
         ),
@@ -352,6 +351,39 @@ fn cmsgpack_packs_strings_arrays_and_maps() {
         &e,
         "return cmsgpack.pack()",
         "MessagePack pack needs input.",
+    );
+}
+
+#[test]
+fn cmsgpack_packs_a_map_past_the_lua_reference_limit() {
+    // 65,536 string keys: more pairs than mlua has reference slots, so the
+    // encoder must not hold them all at once. lua-cmsgpack writes a 0xdf map.
+    let e = engine();
+    assert_eq!(
+        ints(
+            &e,
+            "local t = {} for i=1,65536 do t['k'..i] = i end \
+             local s = cmsgpack.pack(t) local u = cmsgpack.unpack(s) \
+             local n = 0 for _ in pairs(u) do n = n + 1 end \
+             return {#s, n, u.k1, u.k255, u.k32768, u.k65536, string.byte(s, 1, 5)}"
+        ),
+        // 5-byte header, then per entry a fixstr/str8 key and an int:
+        // keys k1..k9 are 2+1 bytes, k10..k99 3+1, k100..k999 4+1,
+        // k1000..k9999 5+1, k10000..k65536 6+1; values 1..127 take 1 byte,
+        // 128..255 2, 256..65535 3, 65536 5.
+        [
+            5 + 9 * 3 + 90 * 4 + 900 * 5 + 9000 * 6 + 55537 * 7 + 127 + 128 * 2 + 65280 * 3 + 5,
+            65536,
+            1,
+            255,
+            32768,
+            65536,
+            0xdf,
+            0,
+            1,
+            0,
+            0
+        ]
     );
 }
 
