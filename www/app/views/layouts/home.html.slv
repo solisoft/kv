@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <meta name="description" content="SoliKV — Multi-core Redis-protocol key-value server written in Rust. Sharded engine, 253 commands, RESP2/RESP3, Lua 5.1, AOF+RDB persistence, 16,384-slot Cluster, TLS &amp; JSON REST API." />
+  <meta name="theme-color" content="#07080b" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="<%= public_path("css/home.css") %>" />
+</head>
+<body>
+  <header class="kv-header">
+    <div class="wrap kv-nav-row">
+      <a href="/" class="kv-brand" aria-label="SoliKV home">
+        <span class="kv-mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="currentColor">
+            <path d="M2 4.5A2.5 2.5 0 014.5 2h11A2.5 2.5 0 0118 4.5v2a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 012 6.5v-2zM4.5 3A1.5 1.5 0 003 4.5v2A1.5 1.5 0 004.5 8h11A1.5 1.5 0 0017 6.5v-2A1.5 1.5 0 0015.5 3h-11zM2 11.5A2.5 2.5 0 014.5 9h11a2.5 2.5 0 012.5 2.5v2a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 012 13.5v-2zM4.5 10A1.5 1.5 0 003 11.5v2A1.5 1.5 0 004.5 15h11a1.5 1.5 0 001.5-1.5v-2a1.5 1.5 0 00-1.5-1.5h-11z"/>
+          </svg>
+        </span>
+        <span>SoliKV</span>
+        <span class="kv-brand-ver" id="header-version">v0.6.3</span>
+      </a>
+
+      <nav class="kv-nav" aria-label="Main">
+        <a href="#pipeline">Architecture</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#surface">Capabilities</a>
+        <a href="#install">Deploy</a>
+        <a href="/docs">Docs</a>
+        <a href="/docs/api">REST API</a>
+      </nav>
+
+      <div class="kv-nav-actions">
+        <a href="https://github.com/solisoft/kv" target="_blank" rel="noopener" class="btn btn-link">GitHub</a>
+        <a href="/docs/getting-started" class="btn btn-primary">Quick Start</a>
+        <button type="button" class="kv-burger" onclick="toggleKvMenu()" aria-label="Open menu" aria-controls="kvMobileDrawer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="kvMobileDrawer" class="kv-drawer">
+      <a href="#pipeline" onclick="closeKvMenu()">Architecture</a>
+      <a href="#benchmarks" onclick="closeKvMenu()">Benchmarks</a>
+      <a href="#surface" onclick="closeKvMenu()">Capabilities</a>
+      <a href="#install" onclick="closeKvMenu()">Deploy</a>
+      <a href="/docs" onclick="closeKvMenu()">Documentation</a>
+      <a href="/docs/api" onclick="closeKvMenu()">REST API</a>
+      <a href="https://github.com/solisoft/kv" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main>
+    <%= yield %>
+  </main>
+
+  <footer class="kv-footer">
+    <div class="wrap kv-footer-row">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="kv-mark" style="width:22px;height:22px;border-radius:4px;" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="currentColor" style="width:12px;height:12px;">
+            <path d="M2 4.5A2.5 2.5 0 014.5 2h11A2.5 2.5 0 0118 4.5v2a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 012 6.5v-2zM4.5 3A1.5 1.5 0 003 4.5v2A1.5 1.5 0 004.5 8h11A1.5 1.5 0 0017 6.5v-2A1.5 1.5 0 0015.5 3h-11zM2 11.5A2.5 2.5 0 014.5 9h11a2.5 2.5 0 012.5 2.5v2a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 012 13.5v-2zM4.5 10A1.5 1.5 0 003 11.5v2A1.5 1.5 0 004.5 15h11a1.5 1.5 0 001.5-1.5v-2a1.5 1.5 0 00-1.5-1.5h-11z"/>
+          </svg>
+        </span>
+        <span>&copy; <a href="https://solisoft.net" target="_blank" rel="noopener">Solisoft</a> &middot; MIT License &middot; Written in Rust.</span>
+        <span id="version-badge" style="font-family:var(--font-mono);color:var(--teal-hi);">v0.6.3</span>
+      </div>
+      <div class="kv-footer-links">
+        <a href="/docs">Docs</a>
+        <a href="/docs/commands">253 Commands</a>
+        <a href="/docs/api">REST API</a>
+        <a href="/docs/persistence">Persistence</a>
+        <a href="/docs/clustering">Cluster</a>
+        <a href="/docs/benchmarks">Benchmarks</a>
+        <a href="https://github.com/solisoft/kv" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      window.toggleKvMenu = function () {
+        var d = document.getElementById('kvMobileDrawer');
+        if (d) d.classList.toggle('open');
+      };
+      window.closeKvMenu = function () {
+        var d = document.getElementById('kvMobileDrawer');
+        if (d) d.classList.remove('open');
+      };
+
+      fetch('https://api.github.com/repos/solisoft/kv/releases/latest')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.tag_name) return;
+          var v = 'v' + String(data.tag_name).replace(/^v/, '');
+          ['header-version', 'version-badge', 'hero-version'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = v;
+          });
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>

@@ -4,7 +4,8 @@ class HomeController extends Controller
     # GET /
     def index(req)
         return render("home/index", {
-            "title": "Welcome"
+            "title": "SoliKV — Multi-core Redis-protocol key-value store in Rust",
+            "layout": "layouts/home"
         });
     end
 

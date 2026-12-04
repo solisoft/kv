@@ -1,226 +1,649 @@
-<div class="min-h-screen relative overflow-hidden">
-    <!-- Background: subtle dot grid -->
-    <div class="absolute inset-0 bg-zinc-950"></div>
-    <div class="absolute inset-0" style="background-image: radial-gradient(rgba(161,161,170,0.07) 1px, transparent 1px); background-size: 24px 24px;"></div>
+<!-- Asymmetric Split Hero over 3D Isometric Silicon Memory Lattice -->
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true" data-kv-hero-bg>
+    <div class="hero-bg-aurora"></div>
+    <canvas class="hero-canvas" data-kv-hero-canvas></canvas>
+    <div class="hero-bg-vignette"></div>
+  </div>
 
-    <!-- Subtle glow accents -->
-    <div class="absolute top-0 left-1/4 w-96 h-96 bg-teal-500/5 rounded-full blur-3xl"></div>
-    <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl"></div>
+  <div class="wrap">
+    <div class="hero-grid">
+      <!-- Left: Editorial Systems Typography & Live Telemetry -->
+      <div>
+        <div class="hero-kicker">
+          <span class="hero-kicker-dot" aria-hidden="true"></span>
+          <span>SOLIKV <span id="hero-version">v0.6.3</span></span>
+          <span class="hero-kicker-sep">//</span>
+          <span>RESP2 &amp; RESP3</span>
+          <span class="hero-kicker-sep">//</span>
+          <span>RUST</span>
+        </div>
 
-    <!-- Navigation -->
-    <nav class="relative z-20 flex items-center justify-between max-w-6xl mx-auto px-6 py-6">
-        <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-teal-500 flex items-center justify-center">
-                <svg class="w-5 h-5 text-zinc-950" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M2 4.5A2.5 2.5 0 014.5 2h11A2.5 2.5 0 0118 4.5v2a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 012 6.5v-2zM4.5 3A1.5 1.5 0 003 4.5v2A1.5 1.5 0 004.5 8h11A1.5 1.5 0 0017 6.5v-2A1.5 1.5 0 0015.5 3h-11zM2 11.5A2.5 2.5 0 014.5 9h11a2.5 2.5 0 012.5 2.5v2a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 012 13.5v-2zM4.5 10A1.5 1.5 0 003 11.5v2A1.5 1.5 0 004.5 15h11a1.5 1.5 0 001.5-1.5v-2a1.5 1.5 0 00-1.5-1.5h-11z"/>
-                </svg>
+        <h1 class="hero-title">
+          In-memory speed.
+          <span class="hero-title-accent">Every core engaged.</span>
+        </h1>
+
+        <p class="hero-lead">
+          A sharded Redis-protocol server written in Rust. One shard per CPU core,
+          <strong>253 commands</strong>, Lua 5.1 scripting, AOF + RDB persistence,
+          16,384-slot Cluster, TLS 1.3 &amp; ACLs, and a native JSON REST API.
+        </p>
+
+        <div class="hero-actions">
+          <a href="/docs/getting-started" class="btn btn-primary">Get Started &rarr;</a>
+          <a href="#benchmarks" class="btn btn-outline">Inspect Benchmarks</a>
+          <a href="/docs" class="btn btn-link">Documentation</a>
+        </div>
+
+        <div class="cli-box">
+          <div class="cli-scroll">
+            <span class="cli-prompt" aria-hidden="true">$</span>
+            <code id="install-cmd">curl -sSL https://raw.githubusercontent.com/solisoft/kv/main/install.sh | sh &amp;&amp; solikv --bind 127.0.0.1</code>
+          </div>
+          <button type="button" class="copy-btn" onclick="copyInstall(this)">Copy</button>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-val accent">3.64M/s</div>
+            <div class="hero-stat-lbl">SET hot key (2.7&times; Redis 8)</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-val">0.06ms</div>
+            <div class="hero-stat-lbl">p50 latency (50 clients)</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-val amber">253</div>
+            <div class="hero-stat-lbl">Redis 7/8 commands</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-val">97%</div>
+            <div class="hero-stat-lbl">Line coverage (1,220 tests)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Wire & Shard Inspector Console -->
+      <div class="inspector-wrap">
+        <div class="code-window">
+          <div class="inspector-top">
+            <div class="inspector-tabs" role="tablist" aria-label="Protocol mode">
+              <button type="button" class="tab-btn active" role="tab" aria-selected="true"
+                data-tab="resp"
+                data-port="PORT :6379 · RESP3"
+                data-m1="CRC16(key) → Shard 07"
+                data-m2="Batched 1 lock hold"
+                data-m3="Per-shard AOF manifest">RESP3</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false"
+                data-tab="rest"
+                data-port="PORT :5020 · HTTP/JSON"
+                data-m1="Typed routes + /cmd"
+                data-m2="Bearer / Basic ACL"
+                data-m3="/health · /ready · /metrics">REST</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false"
+                data-tab="lua"
+                data-port="LUA 5.1 · ATOMIC VM"
+                data-m1="cjson · cmsgpack · bit"
+                data-m2="EVALSHA · FUNCTION"
+                data-m3="SCRIPT KILL · Busy guard">LUA</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false"
+                data-tab="cluster"
+                data-port="16,384 SLOTS · TLS 1.3"
+                data-m1="MOVED / ASK / SHARDS"
+                data-m2="PSYNC partial resync"
+                data-m3="Auto failover + HMAC bus">CLUSTER</button>
             </div>
-            <span class="text-lg font-semibold tracking-tight">SoliKV</span>
-        </div>
-        <div class="flex items-center gap-6 text-sm">
-            <a href="/docs" class="text-zinc-400 hover:text-white transition-colors">Docs</a>
-            <a href="/docs/benchmarks" class="text-zinc-400 hover:text-white transition-colors">Benchmarks</a>
-            <a href="/docs/api" class="text-zinc-400 hover:text-white transition-colors">API</a>
-            <a href="https://github.com/solisoft/kv" target="_blank" class="text-zinc-400 hover:text-white transition-colors">
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
-            </a>
-        </div>
-    </nav>
+            <span class="inspector-port" id="inspector-port">PORT :6379 · RESP3</span>
+          </div>
 
-    <!-- Hero -->
-    <div class="relative z-10 max-w-6xl mx-auto px-6 pt-16 pb-24">
-        <div class="grid lg:grid-cols-2 gap-16 items-center">
-            <!-- Left: Text -->
+          <div class="code-body">
+            <div class="code-panel active" id="tab-resp" role="tabpanel">
+<pre><span class="c-cmt"># Drop-in compatible with redis-cli, ioredis, redis-py, go-redis</span>
+<span class="c-prm">$</span> <span class="c-cmd">redis-cli</span> -p <span class="c-num">6379</span>
+<span class="c-prm">127.0.0.1:6379&gt;</span> <span class="c-cmd">HELLO</span> <span class="c-num">3</span>
+<span class="c-out">1# "server" =&gt; "solikv", "proto" =&gt; (integer) 3</span>
+
+<span class="c-prm">127.0.0.1:6379&gt;</span> <span class="c-cmd">SET</span> session:42 <span class="c-str">'{"user":"alice"}'</span> <span class="c-kw">EX</span> <span class="c-num">3600</span>
+<span class="c-ok">OK</span>
+<span class="c-prm">127.0.0.1:6379&gt;</span> <span class="c-cmd">HSET</span> user:42 visits <span class="c-num">1</span> plan <span class="c-str">"pro"</span>
+<span class="c-prm">127.0.0.1:6379&gt;</span> <span class="c-cmd">HEXPIRE</span> user:42 <span class="c-num">86400</span> <span class="c-kw">FIELDS</span> <span class="c-num">1</span> visits
+<span class="c-prm">127.0.0.1:6379&gt;</span> <span class="c-cmd">ZADD</span> rank <span class="c-num">9850</span> alice <span class="c-num">9420</span> bob
+<span class="c-prm">127.0.0.1:6379&gt;</span> <span class="c-cmd">ZRANGE</span> rank <span class="c-num">0</span> <span class="c-num">4</span> <span class="c-kw">REV WITHSCORES</span>
+<span class="c-out">1) "alice"  2) "9850"  3) "bob"  4) "9420"</span></pre>
+            </div>
+
+            <div class="code-panel" id="tab-rest" role="tabpanel">
+<pre><span class="c-cmt"># Native JSON REST API on :5020 (disable with --rest-port 0)</span>
+<span class="c-prm">$</span> <span class="c-cmd">curl</span> -X PUT localhost:5020/kv/session:abc \
+    -H <span class="c-str">'Content-Type: application/json'</span> \
+    -d <span class="c-str">'{"value":"tok_99a","ex":3600}'</span>
+<span class="c-ok">{"result":"OK"}</span>
+
+<span class="c-prm">$</span> <span class="c-cmd">curl</span> localhost:5020/kv/session:abc
+<span class="c-str">"tok_99a"</span>
+
+<span class="c-cmt"># Bloom filters, sorted sets, geo, generic /cmd &amp; Prometheus</span>
+<span class="c-prm">$</span> <span class="c-cmd">curl</span> -X POST localhost:5020/bf/add/seen -d <span class="c-str">'{"item":"evt_42"}'</span>
+<span class="c-prm">$</span> <span class="c-cmd">curl</span> localhost:5020/metrics</pre>
+            </div>
+
+            <div class="code-panel" id="tab-lua" role="tabpanel">
+<pre><span class="c-cmt"># Sandboxed Lua 5.1 with read-only globals (EVAL, FUNCTION/FCALL)</span>
+<span class="c-prm">127.0.0.1:6379&gt;</span> <span class="c-cmd">EVAL</span> <span class="c-str">"
+  local n = redis.call('INCR', KEYS[1])
+  if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+  return n &lt;= tonumber(ARGV[2]) and 1 or 0
+"</span> <span class="c-num">1</span> rl:203.0.113.5 <span class="c-num">60</span> <span class="c-num">100</span>
+<span class="c-out">(integer) 1</span>
+
+<span class="c-cmt"># Streams with consumer groups, BLOCK reads &amp; XAUTOCLAIM</span>
+<span class="c-prm">127.0.0.1:6379&gt;</span> <span class="c-cmd">XADD</span> orders * id <span class="c-str">"ord_481"</span> total <span class="c-str">"149"</span>
+<span class="c-prm">127.0.0.1:6379&gt;</span> <span class="c-cmd">XREADGROUP GROUP</span> billing w1 <span class="c-kw">BLOCK</span> <span class="c-num">2000</span> <span class="c-kw">STREAMS</span> orders &gt;</pre>
+            </div>
+
+            <div class="code-panel" id="tab-cluster" role="tabpanel">
+<pre><span class="c-cmt"># 16,384-slot Redis Cluster + mTLS across RESP, replication &amp; bus</span>
+<span class="c-prm">$</span> <span class="c-cmd">solikv</span> --port <span class="c-num">7001</span> --cluster-enabled yes \
+    --requirepass-file /etc/solikv/pass \
+    --tls-cert node.pem --tls-key node.key --tls-ca-cert ca.pem \
+    --tls-cluster yes --tls-replication yes
+
+<span class="c-prm">$</span> <span class="c-cmd">redis-cli</span> --cluster create \
+    10.0.0.1:7001 10.0.0.2:7002 10.0.0.3:7003 --cluster-replicas <span class="c-num">1</span>
+<span class="c-ok">[OK] All 16384 slots covered.</span>
+
+<span class="c-cmt"># Migrate existing Redis RDB snapshots directly</span>
+<span class="c-prm">$</span> <span class="c-cmd">solikv</span> --bind 127.0.0.1 --import-redis-rdb /var/lib/redis/dump.rdb</pre>
+            </div>
+          </div>
+
+          <div class="inspector-meta">
+            <div class="meta-cell">
+              <span class="meta-k">Routing</span>
+              <span class="meta-v" id="meta-1">CRC16(key) &rarr; Shard 07</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-k">Execution</span>
+              <span class="meta-v" id="meta-2">Batched 1 lock hold</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-k">Durability / Ops</span>
+              <span class="meta-v" id="meta-3">Per-shard AOF manifest</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle interactive HUD for the 3D Isometric Silicon Lattice -->
+    <div class="lattice-hud">
+      <div class="lattice-hud-left">
+        <span>3D SHARD LATTICE: 16 CORES &middot; 256 CELLS</span>
+        <span style="opacity:0.4;">|</span>
+        <span>HOVER FLOOR TO LIFT &middot; CLICK TO RIPPLE &middot; SWITCH TABS TO MORPH TOPOLOGY</span>
+      </div>
+      <button type="button" class="lattice-pulse-btn" onclick="if(window.__kvHero)window.__kvHero.pulse('tealBright')">Pulse Lattice &rarr;</button>
+    </div>
+  </div>
+</section>
+
+<!-- Section 1: 4-Stage Architectural Execution Path -->
+<section id="pipeline" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="sec-eyebrow">01 // Execution architecture</span>
+        <h2>Inside a sub-millisecond write.</h2>
+      </div>
+      <p class="sec-sub">
+        Unlike single-threaded stores, SoliKV runs network I/O and RESP parsing on every core, serializing only on the key&rsquo;s target shard. Need classic single-threaded behavior? Run <code>--solo</code>.
+      </p>
+    </div>
+
+    <div class="pipeline-frame">
+      <div class="pipe-step">
+        <div class="pipe-num">STEP 01 <span>INGRESS</span></div>
+        <h3>Multi-Core Network I/O</h3>
+        <p>Tokio workers read sockets, terminate TLS 1.3, enforce ACL rules, and parse RESP2/RESP3 frames in parallel across all CPU cores.</p>
+        <span class="pipe-tag">Zero-copy command dispatch</span>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-num">STEP 02 <span>HASH</span></div>
+        <h3>CRC16 Slot Routing</h3>
+        <p>Keys hash via Redis Cluster&rsquo;s 16,384-slot CRC16 algorithm (with <code>{hash_tag}</code> support) straight to one shard per core.</p>
+        <span class="pipe-tag">16,384 cluster slots</span>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-num">STEP 03 <span>SHARD</span></div>
+        <h3>Batched Lock Holds</h3>
+        <p>Consecutive pipelined commands hitting the same shard execute under a single <code>parking_lot</code> lock hold with incremental keyspace rehashing and <code>mimalloc</code>.</p>
+        <span class="pipe-tag">3.64M SET/s on 1 hot key</span>
+      </div>
+
+      <div class="pipe-step">
+        <div class="pipe-num">STEP 04 <span>DURABILITY</span></div>
+        <h3>Per-Shard AOF &amp; Stepped RDB</h3>
+        <p>Mutations append to per-shard AOF buffers flushed by a background writer that sleeps when idle (~53 wake-ups/s); RDB snapshots step shard-by-shard without fork spikes.</p>
+        <span class="pipe-tag">AOF manifest + RDB</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 2: Precision Comparative Benchmark Instrument -->
+<section id="benchmarks" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="sec-eyebrow">02 // Measured benchmarks</span>
+        <h2>Side-by-side vs Redis 7.4 &amp; 8.10.</h2>
+      </div>
+      <p class="sec-sub">
+        All four servers built from source on the same 16-thread AMD Ryzen 7 255, AOF enabled (<code>appendfsync everysec</code>), three alternating rounds on fresh instances.
+      </p>
+    </div>
+
+    <div class="bench-frame">
+      <div class="bench-toolbar">
+        <div class="bench-tabs" role="tablist" aria-label="Benchmark suite">
+          <button type="button" class="bench-tab active" data-suite="hotkey">One Hot Key (P=32)</button>
+          <button type="button" class="bench-tab" data-suite="pipelined">Pipelined (50 clients, P=16)</button>
+          <button type="button" class="bench-tab" data-suite="structures">Data Structures</button>
+          <button type="button" class="bench-tab" data-suite="latency">Latency Under Save</button>
+        </div>
+        <div class="bench-legend">
+          <span><i class="legend-dot" style="background:var(--teal-hi);"></i>SoliKV</span>
+          <span><i class="legend-dot" style="background:#475569;"></i>Redis 8.10</span>
+        </div>
+      </div>
+
+      <div class="bench-rows" id="bench-matrix-body"></div>
+
+      <div class="bench-footer">
+        <div id="bench-suite-note">
+          <strong>Hot key (6 client threads, 96 connections, P=32, 20M ops):</strong> SoliKV handles 1.4&ndash;2.7&times; Redis 8.10. Redis still leads on <code>ZRANK</code>/deep <code>ZRANGE</code> (13&ndash;18%) and refill immediately after <code>FLUSHALL</code> of 1M keys.
+        </div>
+        <a href="/docs/benchmarks" class="btn btn-outline">Full Methodology &amp; Tables &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 3: Protocol Surface & Production Readiness Ledger -->
+<section id="surface" class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="sec-eyebrow">03 // Surface &amp; engineering rigor</span>
+        <h2>Ten structures. Zero third-party sidecars.</h2>
+      </div>
+      <p class="sec-sub">
+        Everything clients expect from Redis 7.x and 8.x, audited daily with <code>cargo audit --deny warnings</code> and backed by 1,220 tests.
+      </p>
+    </div>
+
+    <div class="surface-grid">
+      <!-- Left: 10 Data Structures Matrix -->
+      <div>
+        <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">
+          Built-in Data Structures (RESP + REST)
+        </div>
+        <div class="dtype-matrix">
+          <div class="dtype-cell">
+            <div class="dtype-name">Strings</div>
+            <div class="dtype-cmds">GET · SET · INCR · APPEND · LCS</div>
+          </div>
+          <div class="dtype-cell">
+            <div class="dtype-name">Bitmaps</div>
+            <div class="dtype-cmds">SETBIT · BITFIELD · BITPOS · BITOP</div>
+          </div>
+          <div class="dtype-cell">
+            <div class="dtype-name">Hashes + Field TTL</div>
+            <div class="dtype-cmds">HSET · HEXPIRE · HGETDEL · HSETEX</div>
+          </div>
+          <div class="dtype-cell">
+            <div class="dtype-name">Lists</div>
+            <div class="dtype-cmds">LPUSH · BLPOP · BLMOVE · BLMPOP</div>
+          </div>
+          <div class="dtype-cell">
+            <div class="dtype-name">Sets</div>
+            <div class="dtype-cmds">SADD · SINTER · SPOP · SSCAN</div>
+          </div>
+          <div class="dtype-cell">
+            <div class="dtype-name">Sorted Sets</div>
+            <div class="dtype-cmds">ZADD · ZRANGE · BZPOPMIN · ZMPOP</div>
+          </div>
+          <div class="dtype-cell">
+            <div class="dtype-name">Streams</div>
+            <div class="dtype-cmds">XADD · XREADGROUP · XAUTOCLAIM</div>
+          </div>
+          <div class="dtype-cell">
+            <div class="dtype-name">Geospatial</div>
+            <div class="dtype-cmds">GEOADD · GEOSEARCH · GEODIST</div>
+          </div>
+          <div class="dtype-cell">
+            <div class="dtype-name">HyperLogLog</div>
+            <div class="dtype-cmds">PFADD · PFCOUNT · PFMERGE</div>
+          </div>
+          <div class="dtype-cell">
+            <div class="dtype-name">Bloom Filters</div>
+            <div class="dtype-cmds">BF.RESERVE · BF.ADD · BF.EXISTS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Production Readiness Ledger -->
+      <div>
+        <div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:12px;">
+          Production &amp; Security Ledger
+        </div>
+        <div class="ledger">
+          <div class="ledger-row">
+            <span class="ledger-idx">01</span>
             <div>
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-teal-500/30 bg-teal-500/5 text-teal-400 text-xs font-mono mb-6">
-                    <div class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></div>
-                    v0.5 &mdash; Redis 7 protocol &mdash; Built in Rust
-                </div>
-
-                <h1 class="text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-6">
-                    Key-value store,<br>
-                    <span class="text-teal-400">built for speed.</span>
-                </h1>
-
-                <p class="text-lg text-zinc-400 leading-relaxed mb-8 max-w-lg">
-                    A Redis-protocol server that uses every core: sharded engine, RESP2/RESP3, Lua scripting, replication, Redis Cluster, persistence, and a REST API. Written in Rust.
-                </p>
-
-                <!-- Metric pills -->
-                <div class="flex flex-wrap gap-3 mb-10">
-                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800">
-                        <span class="text-amber-400 font-mono font-semibold text-sm">2.7&times;</span>
-                        <span class="text-zinc-500 text-xs">vs Redis 8, SET on one hot key</span>
-                    </div>
-                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800">
-                        <span class="text-amber-400 font-mono font-semibold text-sm">0.06ms</span>
-                        <span class="text-zinc-500 text-xs">p50 latency</span>
-                    </div>
-                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800">
-                        <span class="text-amber-400 font-mono font-semibold text-sm">250+</span>
-                        <span class="text-zinc-500 text-xs">commands</span>
-                    </div>
-                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800">
-                        <span class="text-amber-400 font-mono font-semibold text-sm">AOF+RDB</span>
-                        <span class="text-zinc-500 text-xs">persistence</span>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-4">
-                    <a href="/docs/getting-started" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-teal-500 text-zinc-950 font-medium text-sm hover:bg-teal-400 transition-colors">
-                        Get Started
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-                    </a>
-                    <a href="/docs" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-zinc-700 text-zinc-300 font-medium text-sm hover:border-zinc-500 hover:text-white transition-colors">
-                        Read the Docs
-                    </a>
-                </div>
+              <strong>TLS 1.3 &amp; mTLS CN Authentication</strong>
+              <span>End-to-end TLS across RESP, REST, replication, and cluster bus, with Redis 8&rsquo;s <code>tls-auth-clients-user</code> CN mapping and HMAC bus envelopes.</span>
             </div>
-
-            <!-- Right: Terminal -->
-            <div class="rounded-xl border border-zinc-800 bg-zinc-900/80 overflow-hidden shadow-2xl shadow-black/40">
-                <div class="flex items-center gap-2 px-4 py-3 border-b border-zinc-800 bg-zinc-900">
-                    <div class="w-3 h-3 rounded-full bg-zinc-700"></div>
-                    <div class="w-3 h-3 rounded-full bg-zinc-700"></div>
-                    <div class="w-3 h-3 rounded-full bg-zinc-700"></div>
-                    <span class="ml-2 text-xs text-zinc-600 font-mono">redis-cli</span>
-                </div>
-                <div class="p-5 font-mono text-sm leading-relaxed">
-                    <div class="text-zinc-600"># Connect with any Redis client</div>
-                    <div class="text-teal-400">$ redis-cli -p 6379</div>
-                    <div class="mt-4 text-zinc-600"># Strings</div>
-                    <div><span class="text-zinc-500">127.0.0.1:6379&gt;</span> <span class="text-teal-300">SET</span> user:1 '{"name":"Alice"}'</div>
-                    <div class="text-amber-400">OK</div>
-                    <div><span class="text-zinc-500">127.0.0.1:6379&gt;</span> <span class="text-teal-300">GET</span> user:1</div>
-                    <div class="text-zinc-300">"{\"name\":\"Alice\"}"</div>
-                    <div class="mt-4 text-zinc-600"># TTL &amp; counters</div>
-                    <div><span class="text-zinc-500">127.0.0.1:6379&gt;</span> <span class="text-teal-300">SET</span> session token <span class="text-amber-400">EX</span> 3600</div>
-                    <div class="text-amber-400">OK</div>
-                    <div><span class="text-zinc-500">127.0.0.1:6379&gt;</span> <span class="text-teal-300">INCR</span> counter</div>
-                    <div class="text-zinc-300">(integer) 1</div>
-                </div>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-idx">02</span>
+            <div>
+              <strong>Fine-Grained ACLs &amp; Protected Mode</strong>
+              <span>Per-user command, category, key, channel rules and selectors; protected mode refuses non-loopback binds without a password; DNS-rebinding guard on REST.</span>
             </div>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-idx">03</span>
+            <div>
+              <strong>Direct Redis <code>dump.rdb</code> Migration</strong>
+              <span>Boot directly from an existing Redis 7 RDB snapshot with <code>--import-redis-rdb</code>, including listpack entries and hash field TTLs.</span>
+            </div>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-idx">04</span>
+            <div>
+              <strong>All 8 Eviction Policies &amp; Keyspace Events</strong>
+              <span><code>maxmemory</code> with LRU/LFU/random/TTL eviction, active expiry (<code>--hz</code>), <code>CLIENT TRACKING</code>, <code>SLOWLOG</code>, <code>LATENCY</code>, and <code>MONITOR</code>.</span>
+            </div>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-idx">05</span>
+            <div>
+              <strong>97% Line Coverage &amp; Zero RustSec Advisories</strong>
+              <span>1,220 automated tests across all 8 workspace crates and daily CI <code>cargo audit --deny warnings</code>.</span>
+            </div>
+          </div>
         </div>
+      </div>
     </div>
+  </div>
+</section>
 
-    <!-- Features section -->
-    <div class="relative z-10 border-t border-zinc-800/60">
-        <div class="max-w-6xl mx-auto px-6 py-24">
-            <div class="text-center mb-16">
-                <h2 class="text-3xl font-bold tracking-tight mb-4">Everything you need</h2>
-                <p class="text-zinc-500 max-w-lg mx-auto">Redis protocol, REST API, persistence, replication, clustering, and a multi-core engine.</p>
-            </div>
-
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-zinc-800/50 rounded-xl overflow-hidden border border-zinc-800/50">
-                <!-- Feature 1 -->
-                <div class="bg-zinc-950 p-8 hover:bg-zinc-900/50 transition-colors">
-                    <div class="w-10 h-10 rounded-lg bg-teal-500/10 border border-teal-500/20 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    </div>
-                    <h3 class="font-semibold mb-2">Uses every core</h3>
-                    <p class="text-sm text-zinc-500 leading-relaxed">One shard per core, with commands on the same shard batched under one lock hold. Sorted sets, strings and scans stay fast as values grow. See the benchmarks for measured numbers.</p>
-                </div>
-
-                <!-- Feature 2 -->
-                <div class="bg-zinc-950 p-8 hover:bg-zinc-900/50 transition-colors">
-                    <div class="w-10 h-10 rounded-lg bg-teal-500/10 border border-teal-500/20 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    </div>
-                    <h3 class="font-semibold mb-2">Redis Protocol</h3>
-                    <p class="text-sm text-zinc-500 leading-relaxed">RESP2 and RESP3, ACL, TLS, client-side caching. Use redis-cli, redis-py, ioredis, go-redis, Jedis, or any Redis client.</p>
-                </div>
-
-                <!-- Feature 3 -->
-                <div class="bg-zinc-950 p-8 hover:bg-zinc-900/50 transition-colors">
-                    <div class="w-10 h-10 rounded-lg bg-teal-500/10 border border-teal-500/20 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
-                    </div>
-                    <h3 class="font-semibold mb-2">Persistence</h3>
-                    <p class="text-sm text-zinc-500 leading-relaxed">Per-shard append-only log with a manifest, checksummed RDB snapshots, save points and background rewrites. Restarts to exactly the state it stopped in.</p>
-                </div>
-
-                <!-- Feature 4 -->
-                <div class="bg-zinc-950 p-8 hover:bg-zinc-900/50 transition-colors">
-                    <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
-                    </div>
-                    <h3 class="font-semibold mb-2">REST API</h3>
-                    <p class="text-sm text-zinc-500 leading-relaxed">JSON endpoints for every data type, a generic /cmd endpoint, ACL-checked routes, /health and Prometheus /metrics.</p>
-                </div>
-
-                <!-- Feature 5 -->
-                <div class="bg-zinc-950 p-8 hover:bg-zinc-900/50 transition-colors">
-                    <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                    </div>
-                    <h3 class="font-semibold mb-2">Clustering</h3>
-                    <p class="text-sm text-zinc-500 leading-relaxed">Redis Cluster protocol: 16384 slots, MOVED/ASK, resharding with redis-cli --cluster, replicas and automatic failover.</p>
-                </div>
-
-                <!-- Feature 6 -->
-                <div class="bg-zinc-950 p-8 hover:bg-zinc-900/50 transition-colors">
-                    <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                    </div>
-                    <h3 class="font-semibold mb-2">Pub/Sub &amp; Transactions</h3>
-                    <p class="text-sm text-zinc-500 leading-relaxed">Pattern and sharded pub/sub, MULTI/EXEC with WATCH, blocking list and stream commands.</p>
-                </div>
-            </div>
+<!-- Section 4: Deploy Dock -->
+<section id="install" class="sec">
+  <div class="wrap">
+    <div class="deploy-grid">
+      <div>
+        <span class="sec-eyebrow">04 // Single binary</span>
+        <h2>Deploy in seconds.<br />Keep your existing config.</h2>
+        <p style="color:var(--text-muted);margin:14px 0 24px;font-size:0.96rem;">
+          Pass a stock <code>redis.conf</code> as the first argument, run the unprivileged Docker container (UID 10001), or compile a native Rust binary with thin LTO.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="/docs/getting-started" class="btn btn-primary">Installation Guide &rarr;</a>
+          <a href="/docs/commands" class="btn btn-outline">Command Reference</a>
         </div>
-    </div>
+      </div>
 
-    <!-- Quick install section -->
-    <div class="relative z-10 border-t border-zinc-800/60">
-        <div class="max-w-6xl mx-auto px-6 py-24">
-            <div class="grid lg:grid-cols-2 gap-12 items-center">
-                <div>
-                    <h2 class="text-3xl font-bold tracking-tight mb-4">Up and running in seconds</h2>
-                    <p class="text-zinc-500 leading-relaxed mb-6">Single binary, built with Rust. Clone, build, and start serving requests. AOF persistence enabled by default; protected mode requires a password on non-loopback addresses.</p>
-                    <a href="/docs/getting-started" class="inline-flex items-center gap-2 text-teal-400 text-sm font-medium hover:text-teal-300 transition-colors">
-                        Installation guide
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-                    </a>
-                </div>
-                <div class="rounded-xl border border-zinc-800 bg-zinc-900/80 overflow-hidden">
-                    <div class="flex items-center gap-2 px-4 py-3 border-b border-zinc-800 bg-zinc-900">
-                        <div class="w-3 h-3 rounded-full bg-zinc-700"></div>
-                        <div class="w-3 h-3 rounded-full bg-zinc-700"></div>
-                        <div class="w-3 h-3 rounded-full bg-zinc-700"></div>
-                        <span class="ml-2 text-xs text-zinc-600 font-mono">bash</span>
-                    </div>
-                    <div class="p-5 font-mono text-sm leading-relaxed">
-                        <div class="text-zinc-600"># Clone and build</div>
-                        <div class="text-teal-400">$ git clone https://github.com/solisoft/kv.git</div>
-                        <div class="text-teal-400">$ cd kv && cargo build --release</div>
-                        <div class="mt-3 text-zinc-600"># Start the server</div>
-                        <div class="text-teal-400">$ ./target/release/solikv --bind 127.0.0.1</div>
-                        <div class="mt-2 text-zinc-500">SoliKV starting with 8 shards, RESP on port 6379, REST on port 5020</div>
-                        <div class="mt-3 text-zinc-600"># Connect</div>
-                        <div class="text-teal-400">$ redis-cli PING</div>
-                        <div class="text-amber-400">PONG</div>
-                    </div>
-                </div>
-            </div>
+      <div class="deploy-box">
+        <div class="inspector-top">
+          <div class="inspector-tabs" role="tablist" aria-label="Deployment method">
+            <button type="button" class="tab-btn active" data-deploy="script">Script</button>
+            <button type="button" class="tab-btn" data-deploy="docker">Docker</button>
+            <button type="button" class="tab-btn" data-deploy="cargo">Cargo</button>
+            <button type="button" class="tab-btn" data-deploy="conf">redis.conf</button>
+          </div>
+          <button type="button" class="copy-btn" id="deploy-copy-btn">Copy</button>
         </div>
-    </div>
 
-    <!-- Footer -->
-    <div class="relative z-10 border-t border-zinc-800/60">
-        <div class="max-w-6xl mx-auto px-6 py-8 flex items-center justify-between">
-            <div class="flex items-center gap-3 text-sm text-zinc-600">
-                <div class="w-6 h-6 rounded bg-teal-500 flex items-center justify-center">
-                    <svg class="w-3.5 h-3.5 text-zinc-950" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M2 4.5A2.5 2.5 0 014.5 2h11A2.5 2.5 0 0118 4.5v2a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 012 6.5v-2zM4.5 3A1.5 1.5 0 003 4.5v2A1.5 1.5 0 004.5 8h11A1.5 1.5 0 0017 6.5v-2A1.5 1.5 0 0015.5 3h-11zM2 11.5A2.5 2.5 0 014.5 9h11a2.5 2.5 0 012.5 2.5v2a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 012 13.5v-2zM4.5 10A1.5 1.5 0 003 11.5v2A1.5 1.5 0 004.5 15h11a1.5 1.5 0 001.5-1.5v-2a1.5 1.5 0 00-1.5-1.5h-11z"/>
-                    </svg>
-                </div>
-                SoliKV
-            </div>
-            <p class="text-zinc-600 text-sm">
-                Built with
-                <a href="https://solisoft.net" class="text-zinc-500 hover:text-zinc-300 transition-colors">Soli</a>
-                &amp;
-                <a href="https://www.rust-lang.org" class="text-zinc-500 hover:text-zinc-300 transition-colors">Rust</a>
-            </p>
+        <div class="code-body">
+          <div class="deploy-panel active" id="deploy-script">
+<pre><span class="c-cmt"># Install binary to ~/.local/bin (or pass -s -- --system)</span>
+<span class="c-prm">$</span> <span class="c-cmd">curl</span> -sSL https://raw.githubusercontent.com/solisoft/kv/main/install.sh | sh
+
+<span class="c-cmt"># Start locally — AOF on by default, RESP :6379, REST :5020</span>
+<span class="c-prm">$</span> <span class="c-cmd">solikv</span> --bind 127.0.0.1
+<span class="c-prm">$</span> <span class="c-cmd">redis-cli</span> PING
+<span class="c-ok">PONG</span></pre>
+          </div>
+
+          <div class="deploy-panel" id="deploy-docker">
+<pre><span class="c-cmt"># Unprivileged UID 10001 container with persistent data mount</span>
+<span class="c-prm">$</span> <span class="c-cmd">mkdir</span> -p data &amp;&amp; sudo chown 10001 data
+<span class="c-prm">$</span> <span class="c-cmd">docker run</span> -p 6379:6379 -p 5020:5020 -v ./data:/data \
+    ghcr.io/solisoft/kv:latest --dir /data --requirepass <span class="c-str">"$SOLIKV_PASSWORD"</span>
+
+<span class="c-prm">$</span> <span class="c-cmd">curl</span> localhost:5020/health
+<span class="c-ok">{"status":"ok"}</span></pre>
+          </div>
+
+          <div class="deploy-panel" id="deploy-cargo">
+<pre><span class="c-cmt"># Build optimized release binary from source</span>
+<span class="c-prm">$</span> <span class="c-cmd">git clone</span> https://github.com/solisoft/kv.git
+<span class="c-prm">$</span> <span class="c-cmd">cd</span> kv &amp;&amp; <span class="c-cmd">cargo build</span> --release
+
+<span class="c-prm">$</span> <span class="c-cmd">./target/release/solikv</span> --bind 127.0.0.1</pre>
+          </div>
+
+          <div class="deploy-panel" id="deploy-conf">
+<pre><span class="c-cmt"># Standard redis.conf syntax + CONFIG SET / CONFIG REWRITE</span>
+<span class="c-prm">$</span> <span class="c-cmd">solikv</span> /etc/solikv/solikv.conf
+
+<span class="c-cmt"># Or point at a 0600 password file for network binds</span>
+<span class="c-prm">$</span> <span class="c-cmd">solikv</span> --requirepass-file /etc/solikv/password --dir /var/lib/solikv</pre>
+          </div>
         </div>
+      </div>
     </div>
-</div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    // 1. Hero Inspector Tabs + 3D Isometric Lattice Mode Sync
+    var tabs = document.querySelectorAll('.inspector-wrap .tab-btn');
+    var panels = document.querySelectorAll('.inspector-wrap .code-panel');
+    var portEl = document.getElementById('inspector-port');
+    var m1 = document.getElementById('meta-1');
+    var m2 = document.getElementById('meta-2');
+    var m3 = document.getElementById('meta-3');
+
+    tabs.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        tabs.forEach(function (t) {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        panels.forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        var panel = document.getElementById('tab-' + btn.dataset.tab);
+        if (panel) panel.classList.add('active');
+        if (portEl) portEl.textContent = btn.dataset.port || '';
+        if (m1) m1.textContent = btn.dataset.m1 || '';
+        if (m2) m2.textContent = btn.dataset.m2 || '';
+        if (m3) m3.textContent = btn.dataset.m3 || '';
+        if (window.__kvHero) window.__kvHero.setMode(btn.dataset.tab);
+      });
+      btn.addEventListener('pointerenter', function () {
+        if (window.__kvHero) window.__kvHero.previewMode(btn.dataset.tab);
+      });
+      btn.addEventListener('pointerleave', function () {
+        if (window.__kvHero) window.__kvHero.previewMode(null);
+      });
+      btn.addEventListener('focus', function () {
+        if (window.__kvHero) window.__kvHero.previewMode(btn.dataset.tab);
+      });
+      btn.addEventListener('blur', function () {
+        if (window.__kvHero) window.__kvHero.previewMode(null);
+      });
+    });
+
+    // 2. Hero CLI Copy Button + Lattice Ripple
+    window.copyInstall = function (btn) {
+      var cmdEl = document.getElementById('install-cmd');
+      if (!cmdEl || !navigator.clipboard) return;
+      navigator.clipboard.writeText(cmdEl.textContent).then(function () {
+        if (window.__kvHero) window.__kvHero.pulse('emerald');
+        var old = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.style.color = '#34d399';
+        setTimeout(function () {
+          btn.textContent = old;
+          btn.style.color = '';
+        }, 1600);
+      });
+    };
+
+    // 3. Interactive Multi-Row Benchmark Matrix Instrument
+    var SUITES = {
+      hotkey: {
+        note: '<strong>One hot key (6 client threads, 96 connections, P=32, 20M ops):</strong> SoliKV leads Redis 8.10 by 1.4–2.7× because I/O and parsing run on every core while execution batches under one shard lock.',
+        higherIsBetter: true,
+        rows: [
+          { cmd: 'SET',   sub: 'hot key', s: 3.64, solo: '2.00M/s', r7: '1.54M/s', r8: 1.35, sTxt: '3.64M/s', r8Txt: '1.35M/s' },
+          { cmd: 'GET',   sub: 'hot key', s: 5.71, solo: '2.76M/s', r7: '3.07M/s', r8: 3.07, sTxt: '5.71M/s', r8Txt: '3.07M/s' },
+          { cmd: 'INCR',  sub: 'hot key', s: 3.48, solo: '2.05M/s', r7: '1.74M/s', r8: 1.60, sTxt: '3.48M/s', r8Txt: '1.60M/s' },
+          { cmd: 'HSET',  sub: 'hot key', s: 3.20, solo: '1.63M/s', r7: '1.31M/s', r8: 1.27, sTxt: '3.20M/s', r8Txt: '1.27M/s' },
+          { cmd: 'ZADD',  sub: 'hot key', s: 2.96, solo: '1.60M/s', r7: '2.28M/s', r8: 2.10, sTxt: '2.96M/s', r8Txt: '2.10M/s' },
+          { cmd: 'LPUSH', sub: 'hot key', s: 2.28, solo: '1.40M/s', r7: '1.43M/s', r8: 1.35, sTxt: '2.28M/s', r8Txt: '1.35M/s' }
+        ]
+      },
+      pipelined: {
+        note: '<strong>Standard redis-benchmark (50 clients, P=16, 2M ops):</strong> SoliKV leads on SET, INCR, LPUSH and HSET; Redis 8.10 edges ahead on SADD while GET and ZADD sit at the client ceiling.',
+        higherIsBetter: true,
+        rows: [
+          { cmd: 'SET',   sub: 'P=16', s: 1.75, solo: '1.56M/s', r7: '1.32M/s', r8: 1.17, sTxt: '1.75M/s', r8Txt: '1.17M/s' },
+          { cmd: 'GET',   sub: 'P=16', s: 1.75, solo: '1.82M/s', r7: '1.78M/s', r8: 1.77, sTxt: '1.75M/s', r8Txt: '1.77M/s' },
+          { cmd: 'INCR',  sub: 'P=16', s: 1.73, solo: '1.60M/s', r7: '1.45M/s', r8: 1.31, sTxt: '1.73M/s', r8Txt: '1.31M/s' },
+          { cmd: 'HSET',  sub: 'P=16', s: 1.73, solo: '1.26M/s', r7: '1.10M/s', r8: 1.07, sTxt: '1.73M/s', r8Txt: '1.07M/s' },
+          { cmd: 'LPUSH', sub: 'P=16', s: 1.52, solo: '1.41M/s', r7: '1.22M/s', r8: 1.18, sTxt: '1.52M/s', r8Txt: '1.18M/s' },
+          { cmd: 'SADD',  sub: 'P=16', s: 1.69, solo: '1.47M/s', r7: '1.73M/s', r8: 1.81, sTxt: '1.69M/s', r8Txt: '1.81M/s' }
+        ]
+      },
+      structures: {
+        note: '<strong>Data structure workloads:</strong> SoliKV leads on growing bitmaps/strings, full ZSCAN, SINTER and SPOP; Redis keeps a 13–18% edge on ZRANK and deep ZRANGE.',
+        higherIsBetter: false,
+        rows: [
+          { cmd: 'APPEND 10MB',  sub: 'lower is faster', s: 34.7,  solo: '23.6 ms', r7: '45.3 ms', r8: 46.5,  sTxt: '34.7 ms',  r8Txt: '46.5 ms',  lowerBetter: true },
+          { cmd: 'SETBIT 10MB',  sub: 'lower is faster', s: 114.0, solo: '104.5 ms',r7: '131.8 ms',r8: 134.1, sTxt: '114.0 ms', r8Txt: '134.1 ms', lowerBetter: true },
+          { cmd: 'ZSCAN 50k',    sub: 'lower is faster', s: 21.1,  solo: '21.6 ms', r7: '37.0 ms', r8: 31.0,  sTxt: '21.1 ms',  r8Txt: '31.0 ms',  lowerBetter: true },
+          { cmd: 'SPOP 100k',    sub: 'lower is faster', s: 118.6, solo: '117.4 ms',r7: '151.5 ms',r8: 153.9, sTxt: '118.6 ms', r8Txt: '153.9 ms', lowerBetter: true },
+          { cmd: 'SINTER',       sub: 'higher is faster',s: 73.6,  solo: '73.6K/s', r7: '63.1K/s', r8: 65.3,  sTxt: '73.6K/s',  r8Txt: '65.3K/s',  lowerBetter: false },
+          { cmd: 'ZRANK 200k',   sub: 'higher is faster',s: 538.0, solo: '607.4K/s',r7: '619.7K/s',r8: 609.7, sTxt: '538.0K/s', r8Txt: '609.7K/s', lowerBetter: false }
+        ]
+      },
+      latency: {
+        note: '<strong>Latency seen by 16 concurrent clients:</strong> SoliKV has the lowest worst-case GET during BGSAVE (2.80ms) and SAVE (80.6ms vs 445ms). Known weak spot: refilling right after a 1M-key FLUSHALL (79.9ms vs 6.03ms).',
+        higherIsBetter: false,
+        rows: [
+          { cmd: 'BGSAVE worst',   sub: '1M keys, GET', s: 2.80, solo: '18.4 ms',  r7: '5.08 ms',  r8: 3.41,  sTxt: '2.80 ms',  r8Txt: '3.41 ms',  lowerBetter: true },
+          { cmd: 'BGSAVE p99.9',   sub: '1M keys, GET', s: 0.84, solo: '803 µs',   r7: '573 µs',   r8: 0.75,  sTxt: '843 µs',   r8Txt: '745 µs',   lowerBetter: true },
+          { cmd: 'SAVE worst',     sub: '1M keys, GET', s: 80.6, solo: '357.3 ms', r7: '551.1 ms', r8: 445.1, sTxt: '80.6 ms',  r8Txt: '445.1 ms', lowerBetter: true },
+          { cmd: '2M list BGSAVE', sub: 'other keys',   s: 4.59, solo: '4.39 ms',  r7: '1.30 ms',  r8: 1.69,  sTxt: '4.59 ms',  r8Txt: '1.69 ms',  lowerBetter: true },
+          { cmd: 'Post-FLUSHALL',  sub: '1M refill SET',s: 79.9, solo: '62.1 ms',  r7: '4.86 ms',  r8: 6.03,  sTxt: '79.9 ms',  r8Txt: '6.03 ms',  lowerBetter: true }
+        ]
+      }
+    };
+
+    var bodyEl = document.getElementById('bench-matrix-body');
+    var noteEl = document.getElementById('bench-suite-note');
+    var benchTabs = document.querySelectorAll('.bench-tab');
+
+    function renderSuite(key) {
+      var suite = SUITES[key];
+      if (!suite || !bodyEl) return;
+      if (noteEl) noteEl.innerHTML = suite.note;
+
+      var html = '<div class="bench-row head">' +
+        '<div>Workload</div>' +
+        '<div>SoliKV vs Redis 8.10</div>' +
+        '<div style="text-align:right">SoliKV</div>' +
+        '<div class="hide-sm" style="text-align:right">Redis 8.10</div>' +
+        '<div class="hide-md" style="text-align:right">SoliKV --solo</div>' +
+      '</div>';
+
+      suite.rows.forEach(function (r) {
+        var maxV = Math.max(r.s, r.r8) || 1;
+        var sPct = (r.s / maxV * 100).toFixed(1);
+        var rPct = (r.r8 / maxV * 100).toFixed(1);
+        var lower = typeof r.lowerBetter === 'boolean' ? r.lowerBetter : !suite.higherIsBetter;
+        var soliWins = lower ? (r.s <= r.r8) : (r.s >= r.r8);
+
+        html += '<div class="bench-row">' +
+          '<div class="bench-cmd">' + r.cmd + '<small>' + r.sub + '</small></div>' +
+          '<div class="bench-bars">' +
+            '<div class="b-track"><div class="b-fill solikv" style="width:' + sPct + '%"></div></div>' +
+            '<div class="b-track"><div class="b-fill redis" style="width:' + rPct + '%"></div></div>' +
+          '</div>' +
+          '<div class="bench-num ' + (soliWins ? 'win' : '') + '">' + r.sTxt + '</div>' +
+          '<div class="bench-num hide-sm ' + (!soliWins ? 'redis-win' : '') + '">' + r.r8Txt + '</div>' +
+          '<div class="bench-num hide-md">' + r.solo + '</div>' +
+        '</div>';
+      });
+      bodyEl.innerHTML = html;
+    }
+
+    benchTabs.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        benchTabs.forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        renderSuite(btn.dataset.suite);
+      });
+    });
+    renderSuite('hotkey');
+
+    // 4. Deploy Dock Tabs + Active-Tab Copy
+    var deployTabs = document.querySelectorAll('[data-deploy]');
+    var deployPanels = document.querySelectorAll('.deploy-panel');
+    var deployCopy = document.getElementById('deploy-copy-btn');
+    var activeDeploy = 'script';
+
+    var DEPLOY_SNIPPETS = {
+      script: 'curl -sSL https://raw.githubusercontent.com/solisoft/kv/main/install.sh | sh && solikv --bind 127.0.0.1',
+      docker: 'mkdir -p data && sudo chown 10001 data && docker run -p 6379:6379 -p 5020:5020 -v ./data:/data ghcr.io/solisoft/kv:latest --dir /data --requirepass "$SOLIKV_PASSWORD"',
+      cargo: 'git clone https://github.com/solisoft/kv.git && cd kv && cargo build --release && ./target/release/solikv --bind 127.0.0.1',
+      conf: 'solikv /etc/solikv/solikv.conf'
+    };
+
+    deployTabs.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        deployTabs.forEach(function (b) { b.classList.remove('active'); });
+        deployPanels.forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        activeDeploy = btn.dataset.deploy;
+        var target = document.getElementById('deploy-' + activeDeploy);
+        if (target) target.classList.add('active');
+      });
+    });
+
+    if (deployCopy) {
+      deployCopy.addEventListener('click', function () {
+        var text = DEPLOY_SNIPPETS[activeDeploy];
+        if (!text || !navigator.clipboard) return;
+        navigator.clipboard.writeText(text).then(function () {
+          deployCopy.textContent = 'Copied';
+          deployCopy.style.color = '#34d399';
+          setTimeout(function () {
+            deployCopy.textContent = 'Copy';
+            deployCopy.style.color = '';
+          }, 1600);
+        });
+      });
+    }
+  })();
+</script>
+<script src="<%= public_path("js/hero-engine.js") %>"></script>
