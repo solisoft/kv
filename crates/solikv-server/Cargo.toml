@@ -26,7 +26,7 @@ tracing-subscriber = { workspace = true }
 clap = { version = "4", features = ["derive"] }
 mimalloc = { version = "0.1", default-features = false }
 futures = "0.3"
-chrono = "0.4"
+time = { version = "0.3", features = ["formatting"] }
 rustls = "0.23"
 tokio-rustls = "0.26"
 pem = "3"

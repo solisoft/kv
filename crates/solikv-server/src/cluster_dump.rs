@@ -514,7 +514,9 @@ pub fn dump_cluster(
                 slots: n.slots.clone(),
             })
             .collect(),
-        created_at: chrono::Utc::now().to_rfc3339(),
+        created_at: time::OffsetDateTime::now_utc()
+            .format(&time::format_description::well_known::Rfc3339)
+            .unwrap_or_default(),
     };
 
     // Every key and value of the cluster: 0600, and no following a symlink

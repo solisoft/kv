@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.2 — 2026-12-04
+
+### Security
+
+- **The remaining RustSec warnings are cleared**, so the daily
+  `cargo audit --deny warnings` job passes again. `tokio` 1.54.1 (unsound
+  `AsyncFd` constructors, RUSTSEC-2026-0386), `rustix` 1.1.6 (unsound
+  xattr buffers, RUSTSEC-2026-0486), `pin-project-lite` 0.2.19 (0.2.16 was
+  yanked), and `hyper` 1.13.0, which drops the unmaintained `pin-utils`.
+- **`chrono` is gone** (unmaintained, RUSTSEC-2026-0543). Its one use, the
+  `created_at` stamp of a cluster dump, now comes from `time`. It is still
+  RFC 3339, but UTC is now written `Z` instead of `+00:00`.
+
 ## 0.6.1 — 2026-11-28
 
 ### Security
