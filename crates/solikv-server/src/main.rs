@@ -293,9 +293,16 @@ struct Args {
     #[arg(long, value_name = "HOST PORT")]
     replicaof: Option<String>,
 
-    /// Password to authenticate to the master with (`masterauth`).
+    /// Password to authenticate to the master with (`masterauth`). Defaults
+    /// to this node's own password (`--requirepass[-file]`), which is the one
+    /// every node of a cluster shares.
     #[arg(long)]
     masterauth: Option<String>,
+
+    /// Read `masterauth` from a file (mode 0600 enforced). Takes precedence
+    /// over --masterauth.
+    #[arg(long, value_name = "PATH")]
+    masterauth_file: Option<PathBuf>,
 
     /// ACL user to authenticate to the master as (`masteruser`).
     #[arg(long)]
@@ -1226,6 +1233,25 @@ async fn async_main(args: Args) {
     }
 
     // --- Replication ---
+    // A replica authenticates to its master with this. Left unset it used to
+    // mean "none", and a replica of a password-protected master was refused
+    // with NOAUTH, so a cluster with a password could only have replicas by
+    // putting the password on the command line. Every node of a cluster
+    // shares one password, and a master demoted after a failover becomes a
+    // replica too: this node's own password is the right default.
+    let masterauth = if let Some(path) = &args.masterauth_file {
+        Some(read_secret_file(path).unwrap_or_else(|e| {
+            eprintln!("ERROR: failed to read masterauth file {:?}: {}", path, e);
+            std::process::exit(1);
+        }))
+    } else if let Some(pass) = &args.masterauth {
+        tracing::warn!("masterauth supplied via CLI flag is visible in /proc/cmdline. Consider using --masterauth-file or SOLIKV_MASTERAUTH env var.");
+        Some(pass.clone())
+    } else if let Ok(pass) = std::env::var("SOLIKV_MASTERAUTH") {
+        Some(pass)
+    } else {
+        password.as_ref().map(|p| p.to_string())
+    };
     engine
         .repl()
         .set_backlog_size(args.repl_backlog_size as usize);
@@ -1234,7 +1260,7 @@ async fn async_main(args: Args) {
     let replication = solikv_server::replication::Replication::install(
         engine.clone(),
         solikv_server::replication::ReplConfig {
-            masterauth: args.masterauth.clone(),
+            masterauth,
             masteruser: args.masteruser.clone(),
             listening_port: args.port,
             announce_ip: args.replica_announce_ip.clone(),

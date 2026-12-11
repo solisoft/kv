@@ -247,7 +247,8 @@ and `CONFIG REWRITE` writes them back to the file.
 | Flag | Default | Description |
 |---|---|---|
 | `--replicaof` | — | Follow a master at startup: "host port" or "host:port" (Redis `replicaof`). `REPLICAOF` changes it at runtime. |
-| `--masterauth` | — | Password to authenticate to the master with (`masterauth`). |
+| `--masterauth` | this node's password | Password to authenticate to the master with (`masterauth`). Defaults to `--requirepass[-file]`, the password every node of a cluster shares, so a cluster with a password needs no other flag for its replicas. |
+| `--masterauth-file` | — | Read `masterauth` from a file (0600 enforced), or set `SOLIKV_MASTERAUTH`. Keeps it out of the process list. |
 | `--masteruser` | — | ACL user to authenticate to the master as (`masteruser`). |
 | `--repl-backlog-size` | `1mb` | Replication backlog: how much of the stream a reconnecting replica can resume from without a full resynchronization. |
 | `--replica-read-only` | `yes` | Refuse writes from clients while this node is a replica. |
