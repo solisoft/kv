@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.4 — 2026-12-11
+
+### Replication
+
+- **A replica authenticates with the node's own password.** `masterauth`
+  defaults to `--requirepass[-file]`, the password every node of a cluster
+  shares. A replica of a password-protected master used to be refused with
+  `NOAUTH` unless `--masterauth` put the password on the command line,
+  where the process list shows it; and a master demoted by a failover,
+  which becomes a replica too, needed the same flag to rejoin. Measured on
+  three machines, each master with a replica on another: switching one
+  machine off promotes the copy of its master within about 14 s, and the
+  master that comes back rejoins as a replica.
+- **`--masterauth-file`** (0600 enforced) and **`SOLIKV_MASTERAUTH`** set an
+  explicit one without exposing it. `--masterauth` still works, with the
+  same warning `--requirepass` gives.
+
 ## 0.6.3 — 2026-12-04
 
 Bug fixes found by the new test suite (workspace line coverage 71% → 97%,
